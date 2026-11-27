@@ -1,0 +1,47 @@
+// Single source of truth for the cast. Colors here are used by the
+// placeholder art in textures.ts — keep them in sync with docs/CHARACTERS.md.
+
+export const COLORS = {
+  boingPink: 0xff8fc8,
+  boingMuzzle: 0xfff4fa,
+  kittyBlue: 0xa8d8ff,
+  kittyBelly: 0xeaf6ff,
+  dumplingCyan: 0x3fd6e0,
+  dumplingWhite: 0xffffff,
+  sushiOrange: 0xff9a3c,
+  sushiCream: 0xfff1d0,
+  snakeGreen: 0x4caf50,
+  snakeBelly: 0xc5e1a5,
+  spiderBlack: 0x222222,
+  shrimp: 0xff8a65,
+  ink: 0x2b1d3a,
+} as const;
+
+export interface Character {
+  key: string;
+  name: string;
+  description: string;
+  role: 'hero' | 'sidekick' | 'villain';
+}
+
+export const CAST: Character[] = [
+  { key: 'boing', name: 'Boing-Boing', role: 'hero', description: 'A little pink round fox who bounces everywhere.' },
+  { key: 'kitty', name: 'Kitty Cat', role: 'sidekick', description: "A light-blue cat, Boing-Boing's best friend. Follows along, gives tips, shoos away baddies." },
+  { key: 'dumpling', name: 'Dumpling', role: 'hero', description: 'A dolphin — cyan on top, white on the bottom — who swims through rings.' },
+  { key: 'sushi', name: 'Sushi-cat', role: 'hero', description: 'An orange, tube-shaped cat with a cream belly who makes sushi rolls. Loves shrimp!' },
+  { key: 'snake', name: 'Snake', role: 'villain', description: 'Green and wiggly. Goes "hisssss".' },
+  { key: 'spider', name: 'Spider', role: 'villain', description: 'Black and leggy. Skitters around.' },
+];
+
+/** Friendly lines Kitty Cat says. Short words — the player is 5 and may not read yet. */
+export const KITTY_LINES = {
+  snakeAhead: ['Snake! Jump!', 'Hop over the snake!', 'Hiss-y snake ahead!'],
+  spiderAhead: ['Spider! Watch out!', 'Jump past the spider!'],
+  shoo: ['Shoo, shoo!', "I'll help!", 'Go away, baddie!'],
+  cheer: ['Yay, Boing-Boing!', 'So bouncy!', 'You did it!', 'Wheee!'],
+  oops: ['Oopsie! Try again!', "It's okay!", 'Boing back up!'],
+};
+
+export function pick<T>(arr: readonly T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}

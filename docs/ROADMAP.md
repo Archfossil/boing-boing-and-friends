@@ -1,0 +1,45 @@
+# Roadmap
+
+Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to bottom.
+
+## ✅ Phase 0 — Playable skeleton (done)
+- Vite + Phaser + TypeScript project, landscape FIT scaling, PWA manifest
+- Menu with three friends
+- Boing-Boing endless platformer with Kitty Cat (warnings, shooing, rescues), snakes & spiders
+- Dumpling ring swim with shrimp snacks and sea-snakes
+- Sushi-cat ingredient catching with weighted shrimp recipes and dropping spiders
+- Synthesized sounds incl. snake `hiss()` and spider `skitter()`
+- Placeholder art drawn in code
+
+## Phase 1 — Play it on her phone
+- **Deploy to GitHub Pages** via the included workflow; verify on iPhone Safari + Android Chrome
+- **Offline / Add to Home Screen**: service worker (e.g. `vite-plugin-pwa`), PNG icons 192/512 + apple-touch-icon
+- **Fullscreen & orientation**: request fullscreen + landscape lock on first tap where supported
+- **Mute button** on the menu (big speaker icon, remembered in localStorage)
+- **Phone playtest pass**: touch target sizes, safe areas/notches, performance on an older phone
+
+## Phase 2 — Make it feel amazing (juice)
+- Character animations: idle bob, blink, jump squash, happy spin (tweens or spritesheets)
+- Boing-Boing: dust puffs on landing, springy mushroom pads, parallax layers
+- Kitty Cat: walk/hop animation, celebrates with Boing-Boing at milestones, more lines
+- Dumpling: surface splash & flip jump, bubble trail, rings with front/back halves (swim *through*)
+- Sushi-cat: roll-making animation (rice spread → roll up → slice), plate of finished rolls
+- Background music loops (CC0 or homemade), quiet by default
+- Menu: characters wave/react when tapped
+
+## Phase 3 — Her real friends
+- Replace placeholder art with art based on photos of the real stuffed animals (see ART_AND_AUDIO.md)
+- Record voice lines ("Boing!", "Meow!", "Yum, shrimp!") and wire them in
+- Optional: a "name the player" screen with picture-only choices
+
+## Phase 4 — More to do
+- Sticker book: earn stickers in each game, view them all in a "Friends" scrapbook (localStorage)
+- Boing-Boing: themed zones that change over distance (meadow → forest → candy land → night sky)
+- Dumpling: friendly fish schools, treasure chests, "ring rainbow" bonus
+- Sushi-cat: customers (Boing-Boing, Kitty, Dumpling) order rolls; "Shrimp Party" bonus where it rains shrimp
+- Matter.js experiment for Sushi-cat: ingredients pile and wobble in a bowl
+- Kitty Cat mini-game? (e.g. a gentle "help Kitty find Boing-Boing" hide & seek)
+
+## Phase 5 — Grown-up corner (optional)
+- Parent settings behind a "hold for 3 seconds" button: speed, baddie frequency, session timer reminder
+- Ship as a native app wrapper (Capacitor) if the PWA isn't enough

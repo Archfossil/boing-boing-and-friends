@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff8fc8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Boing-Boing" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <title>Boing-Boing &amp; Friends</title>
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; background: #2b1d3a; overflow: hidden; }
+      body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      #game { width: 100vw; height: 100vh; height: 100dvh; }
+      #rotate {
+        display: none; position: fixed; inset: 0; z-index: 10; background: #ffe4f1; color: #7a2d5a;
+        font: bold 28px "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+        align-items: center; justify-content: center; text-align: center; padding: 24px;
+      }
+      @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
+    </style>
+  </head>
+  <body>
+    <div id="rotate">Turn your phone sideways to play! 📱↻</div>
+    <div id="game"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

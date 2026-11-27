@@ -1,0 +1,47 @@
+# Art & Audio Pipeline
+
+## Replacing placeholder art
+
+All sprites are currently drawn in code in `src/game/textures.ts`. To use real art:
+
+1. Put a PNG (transparent background) in `public/assets/characters/` (or `items/`, `bg/`).
+   Recommended size: ~2× the placeholder size listed below, the scene scales it.
+2. Load it in `BootScene.preload()` **with the same key**:
+   ```ts
+   this.load.image('boing', 'assets/characters/boing.png');
+   ```
+3. That's it — `makeTextures()` skips keys that already exist. Adjust physics body sizes in the
+   scene if the new image's proportions differ.
+
+| Key | Placeholder size | Used in |
+|---|---|---|
+| `boing` | 96×96 | Menu, BoingBoing |
+| `kitty` | 80×80 | Menu, BoingBoing |
+| `dumpling` | 140×80 | Menu, Dumpling |
+| `sushi` | 80×120 | Menu, SushiCat |
+| `snake` | 120×56 (faces **left**) | BoingBoing, Dumpling |
+| `spider` | 80×64 | BoingBoing, SushiCat |
+| `shrimp`, `rice`, `nori`, `salmon`, `avocado`, `cucumber` | ~48×44 | SushiCat (shrimp also Dumpling) |
+| `roll` | 64×64 | SushiCat |
+| `ring`, `heart`, `bubble`, `sparkle`, `home` | various | UI / pickups |
+| `grass`, `hills`, `seaweed` | tiles | backgrounds |
+
+### Making art from the real stuffed animals (fun parent project)
+
+- Photograph each stuffie on a plain background in good light, facing right.
+- Remove the background (any background-remover tool), crop, export PNG.
+- Or: use the photos as reference for simple illustrated versions, so they match the cute flat style.
+- Optional animation: 2–4 frame spritesheets (idle, jump, hurt) → `this.load.spritesheet(...)`.
+
+## Audio
+
+Sounds are synthesized in `src/audio/sfx.ts` so they work offline with no files.
+
+To replace one with a recording:
+1. Put `hiss.mp3` (and an `.ogg`) in `public/assets/audio/`.
+2. Load with `this.load.audio('hiss', [...])` in BootScene.
+3. Change the body of `hiss()` to play it (e.g. via a stored reference to `game.sound`). **Keep the function name.**
+
+Ideas: parent/child recording the voices — "Boing!", "Meow!", "Yum, shrimp!" — would make it extra special.
+Music: a short, happy, looping track per game, quiet by default, with a mute toggle.
+Only use music/sfx you made yourself or that are explicitly CC0 / royalty-free.

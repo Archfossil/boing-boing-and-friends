@@ -1,0 +1,195 @@
+import Phaser from 'phaser';
+import { COLORS } from './characters';
+
+// PLACEHOLDER ART. Every sprite is drawn with Phaser Graphics at boot so the
+// game runs with no image files. When real art lands in public/assets/, load it
+// in BootScene under the SAME texture keys and delete the matching draw here.
+
+type G = Phaser.GameObjects.Graphics;
+
+function eye(g: G, x: number, y: number, r = 6) {
+  g.fillStyle(COLORS.ink).fillCircle(x, y, r);
+  g.fillStyle(0xffffff).fillCircle(x + r * 0.35, y - r * 0.35, r * 0.35);
+}
+
+function cheeks(g: G, x1: number, x2: number, y: number) {
+  g.fillStyle(0xff5fa2, 0.45).fillEllipse(x1, y, 14, 8).fillEllipse(x2, y, 14, 8);
+}
+
+const draws: Record<string, [number, number, (g: G) => void]> = {
+  // Boing-Boing — pink round fox (faces right)
+  boing: [96, 96, (g) => {
+    g.fillStyle(COLORS.boingPink);
+    g.fillTriangle(10, 60, 4, 40, 26, 52); // tail tip area
+    g.fillStyle(COLORS.boingMuzzle).fillCircle(8, 46, 7);
+    g.fillStyle(COLORS.boingPink);
+    g.fillTriangle(26, 34, 30, 4, 50, 26);
+    g.fillTriangle(70, 34, 66, 4, 46, 26);
+    g.fillStyle(0xffd0e6).fillTriangle(31, 28, 33, 12, 44, 24).fillTriangle(65, 28, 63, 12, 52, 24);
+    g.fillStyle(COLORS.boingPink).fillCircle(48, 56, 36);
+    g.fillStyle(COLORS.boingMuzzle).fillEllipse(56, 70, 40, 26);
+    eye(g, 44, 50);
+    eye(g, 66, 50);
+    g.fillStyle(COLORS.ink).fillEllipse(58, 64, 9, 6);
+    cheeks(g, 34, 78, 62);
+  }],
+
+  // Kitty Cat — light-blue cat (faces right)
+  kitty: [80, 80, (g) => {
+    g.fillStyle(COLORS.kittyBlue);
+    g.fillTriangle(16, 30, 18, 4, 36, 20);
+    g.fillTriangle(64, 30, 62, 4, 44, 20);
+    g.fillStyle(0xd6ecff).fillTriangle(21, 24, 22, 10, 32, 20).fillTriangle(59, 24, 58, 10, 48, 20);
+    g.fillStyle(COLORS.kittyBlue).fillCircle(40, 46, 30);
+    g.fillStyle(COLORS.kittyBelly).fillEllipse(44, 58, 30, 18);
+    eye(g, 32, 42, 5);
+    eye(g, 52, 42, 5);
+    g.fillStyle(0xff8fb0).fillTriangle(40, 52, 46, 52, 43, 56);
+    g.lineStyle(2, COLORS.ink, 0.6);
+    g.lineBetween(56, 54, 72, 50).lineBetween(56, 57, 72, 58);
+    cheeks(g, 24, 60, 52);
+  }],
+
+  // Dumpling — dolphin, cyan top / white bottom (faces right)
+  dumpling: [140, 80, (g) => {
+    g.fillStyle(COLORS.dumplingCyan);
+    g.fillTriangle(4, 22, 4, 62, 30, 42); // tail
+    g.fillTriangle(60, 24, 80, 2, 86, 26); // dorsal fin
+    g.fillEllipse(72, 42, 112, 52);
+    g.fillStyle(COLORS.dumplingWhite).fillEllipse(78, 54, 90, 24);
+    g.fillStyle(COLORS.dumplingCyan).fillEllipse(130, 46, 22, 12); // nose
+    g.fillStyle(COLORS.dumplingWhite).fillEllipse(130, 50, 18, 6);
+    g.fillStyle(0x2fb4c0).fillTriangle(70, 56, 84, 56, 66, 74); // flipper
+    eye(g, 106, 36, 5);
+    g.fillStyle(0xff5fa2, 0.4).fillEllipse(110, 48, 12, 6);
+  }],
+
+  // Sushi-cat — orange tube cat with cream belly (front-facing)
+  sushi: [80, 120, (g) => {
+    g.fillStyle(COLORS.sushiOrange);
+    g.fillTriangle(12, 30, 14, 4, 34, 18);
+    g.fillTriangle(68, 30, 66, 4, 46, 18);
+    g.fillRoundedRect(8, 14, 64, 104, 30);
+    g.fillStyle(COLORS.sushiCream).fillRoundedRect(20, 56, 40, 58, 18);
+    g.fillStyle(0xe07b22).fillRect(10, 40, 8, 4).fillRect(62, 40, 8, 4);
+    eye(g, 28, 38, 5);
+    eye(g, 52, 38, 5);
+    g.fillStyle(0xff8fb0).fillTriangle(37, 46, 43, 46, 40, 50);
+    cheeks(g, 20, 60, 48);
+  }],
+
+  // Snake — green, wiggly (faces left, toward the player)
+  snake: [120, 56, (g) => {
+    g.fillStyle(COLORS.snakeGreen);
+    for (let i = 0; i < 6; i++) g.fillCircle(100 - i * 16, 38 + Math.sin(i * 1.3) * 6, 12 - i * 0.8);
+    g.fillEllipse(22, 32, 36, 26); // head
+    g.fillStyle(COLORS.snakeBelly).fillEllipse(24, 40, 24, 8);
+    eye(g, 16, 26, 4);
+    eye(g, 28, 26, 4);
+    g.lineStyle(2, 0xe53935).lineBetween(4, 36, -2, 34).lineBetween(4, 36, -2, 40);
+    g.lineStyle(3, 0xe53935).lineBetween(6, 36, 0, 36);
+  }],
+
+  // Spider — black, leggy, with a friendly face (it's a "baddie", not scary)
+  spider: [80, 64, (g) => {
+    g.lineStyle(4, COLORS.spiderBlack);
+    for (let i = 0; i < 4; i++) {
+      const y = 22 + i * 8;
+      g.lineBetween(40, y, 6, y - 10 + i * 8);
+      g.lineBetween(40, y, 74, y - 10 + i * 8);
+    }
+    g.fillStyle(COLORS.spiderBlack).fillCircle(40, 34, 20);
+    g.fillStyle(0xffffff).fillCircle(33, 30, 6).fillCircle(47, 30, 6);
+    g.fillStyle(COLORS.ink).fillCircle(34, 31, 3).fillCircle(48, 31, 3);
+  }],
+
+  shrimp: [56, 48, (g) => {
+    g.fillStyle(COLORS.shrimp);
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * 0.15 + i * 0.3;
+      g.fillCircle(28 + Math.cos(a) * 14, 22 + Math.sin(a) * 14, 9 - i);
+    }
+    g.fillStyle(0xffccbc).fillCircle(42, 16, 8);
+    g.fillStyle(COLORS.shrimp).fillTriangle(10, 34, 2, 44, 18, 44);
+    eye(g, 44, 13, 2.5);
+  }],
+  rice: [48, 40, (g) => {
+    g.fillStyle(0xffffff).fillEllipse(24, 22, 44, 32);
+    g.fillStyle(0xeeeeee);
+    for (let i = 0; i < 8; i++) g.fillEllipse(10 + (i % 4) * 9, 16 + Math.floor(i / 4) * 10, 6, 3);
+  }],
+  nori: [44, 44, (g) => {
+    g.fillStyle(0x1b5e20).fillRoundedRect(2, 2, 40, 40, 6);
+    g.lineStyle(2, 0x2e7d32).lineBetween(10, 4, 10, 40).lineBetween(22, 4, 22, 40).lineBetween(34, 4, 34, 40);
+  }],
+  salmon: [52, 32, (g) => {
+    g.fillStyle(0xff7043).fillRoundedRect(2, 4, 48, 24, 10);
+    g.lineStyle(3, 0xffccbc).lineBetween(14, 6, 10, 26).lineBetween(26, 6, 22, 26).lineBetween(38, 6, 34, 26);
+  }],
+  avocado: [44, 44, (g) => {
+    g.fillStyle(0x558b2f).fillEllipse(22, 22, 40, 40);
+    g.fillStyle(0xc5e1a5).fillEllipse(22, 22, 32, 32);
+    g.fillStyle(0x795548).fillCircle(22, 24, 9);
+  }],
+  cucumber: [44, 44, (g) => {
+    g.fillStyle(0x2e7d32).fillCircle(22, 22, 20);
+    g.fillStyle(0xdcedc8).fillCircle(22, 22, 16);
+    g.fillStyle(0xaed581);
+    for (let i = 0; i < 6; i++) g.fillCircle(22 + Math.cos(i) * 8, 22 + Math.sin(i) * 8, 2);
+  }],
+  roll: [64, 64, (g) => {
+    g.fillStyle(0x1b5e20).fillCircle(32, 32, 30);
+    g.fillStyle(0xffffff).fillCircle(32, 32, 24);
+    g.fillStyle(COLORS.shrimp).fillCircle(32, 32, 10);
+    g.fillStyle(0xc5e1a5).fillCircle(22, 26, 5);
+    g.fillStyle(0xff7043).fillCircle(42, 38, 5);
+  }],
+
+  ring: [100, 100, (g) => {
+    g.lineStyle(12, 0xffd54f).strokeCircle(50, 50, 42);
+    g.lineStyle(4, 0xfff59d).strokeCircle(50, 50, 46);
+  }],
+  heart: [40, 36, (g) => {
+    g.fillStyle(0xff4f8b).fillCircle(12, 12, 11).fillCircle(28, 12, 11).fillTriangle(2, 16, 38, 16, 20, 34);
+    g.fillStyle(0xffffff, 0.7).fillCircle(10, 9, 3);
+  }],
+  bubble: [16, 16, (g) => {
+    g.lineStyle(2, 0xffffff, 0.8).strokeCircle(8, 8, 6);
+    g.fillStyle(0xffffff, 0.8).fillCircle(6, 6, 1.5);
+  }],
+  sparkle: [16, 16, (g) => {
+    g.fillStyle(0xffffff).fillTriangle(8, 0, 6, 8, 10, 8).fillTriangle(8, 16, 6, 8, 10, 8);
+    g.fillTriangle(0, 8, 8, 6, 8, 10).fillTriangle(16, 8, 8, 6, 8, 10);
+  }],
+  grass: [64, 48, (g) => {
+    g.fillStyle(0xa1887f).fillRect(0, 0, 64, 48);
+    g.fillStyle(0x8d6e63).fillCircle(16, 30, 4).fillCircle(46, 38, 3);
+    g.fillStyle(0x81c784).fillRect(0, 0, 64, 14);
+    g.fillStyle(0x66bb6a);
+    for (let i = 0; i < 8; i++) g.fillTriangle(i * 8, 14, i * 8 + 4, 20, i * 8 + 8, 14);
+  }],
+  hills: [512, 256, (g) => {
+    g.fillStyle(0xc8e6c9).fillEllipse(120, 260, 320, 220).fillEllipse(400, 270, 300, 180);
+    g.fillStyle(0xffffff, 0.9).fillEllipse(90, 60, 90, 36).fillEllipse(120, 50, 70, 40).fillEllipse(360, 90, 110, 34);
+  }],
+  seaweed: [40, 160, (g) => {
+    g.fillStyle(0x26a69a);
+    for (let i = 0; i < 8; i++) g.fillEllipse(20 + Math.sin(i) * 8, 150 - i * 19, 18, 30);
+  }],
+  home: [72, 72, (g) => {
+    g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);
+    g.fillStyle(0xff8fc8).fillTriangle(16, 36, 36, 16, 56, 36).fillRect(22, 36, 28, 20);
+    g.fillStyle(0xffffff).fillRect(32, 44, 8, 12);
+  }],
+};
+
+export function makeTextures(scene: Phaser.Scene): void {
+  const g = scene.make.graphics({ x: 0, y: 0 }, false);
+  for (const [key, [w, h, draw]] of Object.entries(draws)) {
+    if (scene.textures.exists(key)) continue; // real art already loaded under this key
+    g.clear();
+    draw(g);
+    g.generateTexture(key, w, h);
+  }
+  g.destroy();
+}

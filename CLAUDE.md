@@ -1,0 +1,90 @@
+# CLAUDE.md — Boing-Boing & Friends
+
+A gentle, physics-based phone game made by a parent for their **5-year-old daughter**,
+starring her real stuffed animals. Read this whole file before changing anything.
+
+## The player (the most important constraint)
+
+- She is **5**. She may not read yet. Every screen must work with **taps, holds and slides only**.
+- **No losing.** No game over, no lives, no timers that run out, no score going down.
+  Mistakes cost a moment (a bump, a wobble, "Oopsie!") and play continues.
+- Baddies (Snakes, Spiders) are **silly, not scary**: cute faces, soft sounds, no blood, no death.
+- Big touch targets (≥ 72 px at 1280×720 design size), big text, bright colors, lots of
+  sparkles/sounds for doing good things.
+- Sessions are short and can be quit any time via the 🏠 home button.
+- No ads, no in-app purchases, no network calls, no tracking, no accounts. Ever.
+
+## Tech stack
+
+- **Phaser 3.90** (TypeScript) + **Vite**. Arcade physics by default.
+  Matter.js is available in Phaser if a scene needs real stacking/rolling physics — enable it per-scene.
+- Design resolution **1280×720 landscape**, `Scale.FIT`. Portrait phones see a "turn sideways" overlay.
+- Deployed as a static site (GitHub Pages) so it can be played in a phone browser and
+  "Added to Home Screen" (PWA manifest in `public/`).
+
+## Commands
+
+```
+npm install
+npm run dev        # dev server on your LAN (--host) — open the printed Network URL on a phone
+npm run build      # typecheck + production build into dist/
+npm run typecheck
+```
+
+In dev mode the Phaser game is exposed as `window.game` for debugging.
+Useful in a browser console / automated playtest:
+```js
+game.scene.start('BoingBoing')               // jump straight to a scene
+game.loop.sleep(); let T = performance.now();
+for (let i = 0; i < 600; i++) game.step(T += 16.67, 16.67)   // fast-forward 10s deterministically
+```
+(Note: tweens run on real time, so fast-forwarding doesn't advance tweens.)
+
+## Layout
+
+```
+src/
+  main.ts                 Phaser game config + scene list
+  audio/sfx.ts            ALL sounds, synthesized with Web Audio (hiss, skitter, boing, ding, ...)
+  game/characters.ts      Cast, colors, Kitty Cat's lines — single source of truth
+  game/textures.ts        Placeholder art drawn in code, keyed by texture name
+  game/ui.ts              Shared UI: home button, counter, speech bubble, sparkles, text styles
+  scenes/
+    BootScene.ts          Loads real art (when it exists) then generates placeholders
+    MenuScene.ts          Pick-a-friend screen
+    BoingBoingScene.ts    Endless platformer: Boing-Boing + Kitty Cat vs Snakes & Spiders
+    DumplingScene.ts      Underwater: swim through rings, eat shrimp, dodge sea-snakes
+    SushiCatScene.ts      Catch falling ingredients to make sushi rolls (shrimp-heavy!)
+docs/                     Design docs — read GAME_DESIGN.md and CHARACTERS.md before gameplay work
+public/                   Static files (manifest, icon, future assets/)
+```
+
+## Conventions
+
+- **Art swap contract:** placeholder textures are generated under fixed keys
+  (`boing`, `kitty`, `dumpling`, `sushi`, `snake`, `spider`, `shrimp`, `ring`, …).
+  To add real art, load an image with the same key in `BootScene.preload()`; `makeTextures`
+  skips keys that already exist. Don't rename keys without updating every scene.
+- **Sound contract:** call the named functions in `audio/sfx.ts` (`hiss()`, `skitter()`, …).
+  Snakes must always **hiss**; spiders must always **skitter**. If you replace synthesized
+  sounds with files, keep the function names.
+- Character colors live in `game/characters.ts` `COLORS` — don't hard-code new character colors elsewhere.
+- Scenes are reused by Phaser on restart: **reset all instance state at the top of `create()`.**
+- Tunable numbers (speeds, gaps, spawn rates) are `const`s at the top of each scene — keep them there
+  so a parent can tweak difficulty easily.
+- Keep each mini-game self-contained in its scene file; share only via `game/` and `audio/`.
+- `npm run build` must pass (strict TypeScript) before committing.
+
+## Gotchas learned so far
+
+- In Arcade physics, a **circle body on flat static ground slowly sinks** if the sprite is also being
+  scaled every frame. Boing-Boing uses an invisible box body + a separate `playerArt` image for squash & stretch.
+- `physics.add.collider(group, single, cb)` calls `cb(single, groupChild)` — Phaser puts the single
+  object first. Put the single object first yourself so arguments read naturally.
+- Mobile browsers block audio until a tap: `unlockAudio()` is called from the menu's first tap.
+
+## Working on this repo
+
+- Pick up work from GitHub Issues (milestones = roadmap phases, see `docs/ROADMAP.md`).
+- Test on a real phone when you change controls (`npm run dev`, open the Network URL).
+- When adding a feature, ask: "Could a 5-year-old do this without help?" If not, simplify.

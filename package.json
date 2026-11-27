@@ -1,0 +1,20 @@
+{
+  "name": "boing-boing-and-friends",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A gentle, physics-based phone game for a 5-year-old starring Boing-Boing, Kitty Cat, Dumpling and Sushi-cat.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "phaser": "~3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

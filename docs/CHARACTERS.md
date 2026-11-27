@@ -1,0 +1,52 @@
+# Characters
+
+These are a little girl's real stuffed animals. Keep them **cute, round, soft and friendly**.
+Colors are defined in `src/game/characters.ts` (`COLORS`) — keep this table in sync.
+
+## Heroes
+
+### Boing-Boing 🦊 — the bouncy fox
+- **Looks:** little, **pink**, very **round** fox. Pointy ears, small fluffy tail, cream/white muzzle, rosy cheeks.
+- **Color:** pink `#ff8fc8`, muzzle `#fff4fa`
+- **Personality:** brave, bouncy, always moving forward. Says "Boing!"
+- **Game:** the endless platformer. Jumps (and double-jumps) over gaps, snakes and spiders.
+
+### Kitty Cat 🐱 — the best friend
+- **Looks:** little **light-blue** cat, pale belly, pink nose, whiskers.
+- **Color:** light blue `#a8d8ff`, belly `#eaf6ff`
+- **Personality:** Boing-Boing's **best friend**. Kind, a bit cautious, helpful.
+- **Role:** follows Boing-Boing on her adventures. Gives advice in speech bubbles
+  ("Snake! Jump!"), cheers ("Yay, Boing-Boing!"), **shoos away** snakes and spiders sometimes,
+  and **rescues** Boing-Boing when she falls. Never playable-only — always a companion.
+- Lines live in `KITTY_LINES` in `src/game/characters.ts`. Keep them 1–4 short words.
+
+### Dumpling 🐬 — the dolphin
+- **Looks:** dolphin, **cyan on top, white on the bottom**. Friendly smile, little flippers.
+- **Color:** cyan `#3fd6e0`, belly `#ffffff`
+- **Personality:** playful, loves zooming through rings.
+- **Game:** underwater ring swim.
+
+### Sushi-cat 🍣 — the chef
+- **Looks:** little **orange**, **tube-shaped** (long, cylindrical) cat with a **cream-colored belly**.
+- **Color:** orange `#ff9a3c`, belly `#fff1d0`
+- **Personality:** cheerful chef. **Loves shrimp** — shrimp shows up as much as possible.
+- **Game:** catch falling ingredients and make sushi rolls.
+
+## Villains (silly, never scary)
+
+### Snakes 🐍
+- **Green** `#4caf50` with a light belly, googly eyes, little red tongue.
+- **Always "hisssss"** (`hiss()`) when they show up or bump you.
+- Appear in: Boing-Boing (ground), Dumpling (sea-snakes).
+
+### Spiders 🕷️
+- **Black** `#222222`, big white cartoon eyes, 8 legs.
+- **Always "skitter"** (`skitter()`) when they show up or bump you.
+- Appear in: Boing-Boing (dangling on threads), Sushi-cat (dropping from above).
+
+## Art direction
+
+- Simple rounded shapes, thick soft outlines optional, flat colors, rosy cheeks on heroes.
+- Faces always visible and smiling (even baddies look mischievous, not mean).
+- Current art is **placeholder vector shapes drawn in code** (`src/game/textures.ts`).
+  See `ART_AND_AUDIO.md` for how to replace it — ideally with art based on photos of the real stuffies.
