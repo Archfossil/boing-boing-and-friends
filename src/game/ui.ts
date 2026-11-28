@@ -124,3 +124,11 @@ export function gradientBackground(scene: Phaser.Scene, top: number, bottom: num
   g.fillGradientStyle(top, top, bottom, bottom, 1);
   g.fillRect(0, 0, W, H);
 }
+
+/** A big "Level 3!" banner pinned to the middle of the screen at the start of a level. */
+export function levelBanner(scene: Phaser.Scene, level: number): void {
+  const t = scene.add.text(W / 2, H / 2 - 60, `Level ${level}!`, textStyle(84, '#fff176')).setOrigin(0.5).setScrollFactor(0).setDepth(1500).setScale(0);
+  scene.tweens.add({ targets: t, scale: 1, duration: 450, ease: 'Back.easeOut' });
+  scene.tweens.add({ targets: t, alpha: 0, y: t.y - 40, delay: 1500, duration: 500, onComplete: () => t.destroy() });
+  sparkleBurst(scene, scene.cameras.main.scrollX + W / 2, scene.cameras.main.scrollY + H / 2 - 60, 0xfff176);
+}

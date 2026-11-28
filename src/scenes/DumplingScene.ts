@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { ding, hiss, bonk, swish, splash, yay, pop, blow } from '../audio/sfx';
 import { pick } from '../game/characters';
+import { loadLevel, saveLevel } from '../game/progress';
+import { wordForLevel } from '../game/letters';
 import { playMusic } from '../audio/music';
-import { W, H, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, gradientBackground } from '../game/ui';
+import { W, H, levelBanner, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, gradientBackground } from '../game/ui';
 
 // Dumpling's Dive: a side-scrolling swim through hand-built seas, with rock islands
 // that split the water into little upper and lower paths (and caves with rock ceilings).
@@ -46,7 +48,7 @@ const LEAP_LINES = ['Splash!', 'Wheee!', 'Flip!', 'Ta-da!'];
 type P = [number, number];
 type IP = [number, number, number];
 interface RingTrail { x: number; y: number; n: number; dx?: number; amp?: number } // amp = wavy trail
-interface DiveTheme { waterTop: number; waterBottom: number; rock: number; rockLight: number; rockDark: number; sand: number; sandDark: number }
+interface DiveTheme { waterTop: number; waterBottom: number; rock: number; rockLight: number; rockDark: number; sand: number; sandDark: number; skyTop?: number; skyBottom?: number }
 interface DiveLevel {
   theme: DiveTheme;
   goalX: number; // treasure chest
@@ -106,9 +108,114 @@ const SUNKEN_CAVE: DiveLevel = {
   snakes: [{ x: 2100, y: 330, bob: 30 }, { x: 7600, y: 300, bob: 60 }],
 };
 
-/** Played in order; opening the treasure chest goes on to the next (and back to the first). */
-const LEVELS = [CORAL_REEF, SUNKEN_CAVE];
-let levelIndex = 0; // remembered while the game is open
+// ---------- endless levels ----------
+// Levels 1 and 2 are the hand-built ones above. From level 3 on, levels are generated from
+// building blocks (rock splits, caves, three-way paths, dunes, leap rings, snakes), seeded by
+// the level number so each level is always the same. They never run out. Backgrounds cycle
+// through DIVE_THEMES. Her level is remembered on the device (game/progress.ts).
+
+const GEN_MIN_BLOCKS = 3; // building blocks in level 3…
+const GEN_MAX_BLOCKS = 5; // …growing slowly to this many (keeps levels short)
+
+const DIVE_THEMES: DiveTheme[] = [
+  CORAL_REEF.theme,
+  SUNKEN_CAVE.theme,
+  // Kelp forest
+  { waterTop: 0x4db6ac, waterBottom: 0x00463c, rock: 0x6d7f6a, rockLight: 0x95a792, rockDark: 0x4b5a49, sand: 0xd7ccc8, sandDark: 0xbcaaa4 },
+  // Sunset sea
+  { waterTop: 0xff8a80, waterBottom: 0x4a148c, rock: 0x8d6e63, rockLight: 0xbcaaa4, rockDark: 0x5d4037, sand: 0xffe0b2, sandDark: 0xffcc80, skyTop: 0xffab91, skyBottom: 0xfff3e0 },
+  // Arctic
+  { waterTop: 0xb3e5fc, waterBottom: 0x0277bd, rock: 0xe3f2fd, rockLight: 0xffffff, rockDark: 0xb0bec5, sand: 0xffffff, sandDark: 0xe0e0e0, skyTop: 0xe1f5fe, skyBottom: 0xffffff },
+  // Glow night
+  { waterTop: 0x3949ab, waterBottom: 0x0d1b2a, rock: 0x455a64, rockLight: 0x78909c, rockDark: 0x263238, sand: 0x90a4ae, sandDark: 0x78909c, skyTop: 0x1a237e, skyBottom: 0x5c6bc0 },
+];
+
+function levelFor(n: number): DiveLevel {
+  if (n === 1) return CORAL_REEF;
+  if (n === 2) return SUNKEN_CAVE;
+  return generateDive(n);
+}
+
+function generateDive(n: number): DiveLevel {
+  const r = rng(n * 104729 + 7);
+  const between = (a: number, b: number) => a + r() * (b - a);
+  const lv: DiveLevel = {
+    theme: DIVE_THEMES[(n - 1) % DIVE_THEMES.length],
+    goalX: 0,
+    floor: [[-400, 650]],
+    caves: [],
+    islands: [],
+    rings: [{ x: 500, y: 380, n: 4 }],
+    shrimp: [],
+    snakes: [],
+  };
+  let x = 1000;
+  // Every block keeps at least ~120px of open water at every x (see CORAL_REEF's rules).
+  const blocks: Record<string, () => void> = {
+    // Open water with a wavy line of rings.
+    wave: () => {
+      lv.rings.push({ x: x + 100, y: between(320, 450), n: 7, amp: 70 });
+      lv.shrimp.push([x + 450, 600]);
+      x += 900;
+    },
+    // A rock splits the water: rings up top, shrimp down below.
+    split: () => {
+      const t = between(300, 340);
+      const b = t + between(120, 150);
+      const m = (t + b) / 2;
+      lv.islands.push([[x + 100, m, m], [x + 300, t, b], [x + 1000, t, b], [x + 1200, m, m]]);
+      lv.rings.push({ x: x + 330, y: (150 + t) / 2 + 8, n: 6, dx: 105 });
+      lv.shrimp.push([x + 500, (b + 650) / 2], [x + 850, (b + 650) / 2]);
+      x += 1300;
+    },
+    // Two rocks: three paths to choose from.
+    triple: () => {
+      lv.islands.push([[x + 100, 300, 300], [x + 300, 270, 330], [x + 1100, 270, 330], [x + 1300, 300, 300]]);
+      lv.islands.push([[x + 100, 500, 500], [x + 300, 450, 530], [x + 1100, 450, 530], [x + 1300, 500, 500]]);
+      lv.rings.push({ x: x + 330, y: 390, n: 7 });
+      lv.shrimp.push([x + 600, 210], [x + 850, 590]);
+      x += 1400;
+    },
+    // A cave with a wiggly trail of rings.
+    cave: () => {
+      const c = between(240, 280);
+      lv.caves.push([[x, SURFACE_Y], [x + 300, c], [x + 1300, c], [x + 1600, SURFACE_Y]]);
+      lv.rings.push({ x: x + 350, y: (c + 650) / 2, n: 9, dx: 105, amp: 80 });
+      x += 1700;
+    },
+    // The sand rises into a dune (coral time!) with a snake up high.
+    dunes: () => {
+      lv.floor.push([x, 650], [x + 300, 570], [x + 800, 570], [x + 1100, 650]);
+      lv.rings.push({ x: x + 250, y: 470, n: 5 });
+      lv.snakes.push({ x: x + 650, y: 270, bob: 50 });
+      x += 1200;
+    },
+    // Rings up in the air: leap out of the water for them.
+    leap: () => {
+      lv.rings.push({ x: x + 150, y: 100, n: 3, dx: 90 }, { x: x + 600, y: 230, n: 3 });
+      x += 1000;
+    },
+    // A snake on one side, rings on the other.
+    snake: () => {
+      const low = r() < 0.5;
+      lv.snakes.push({ x: x + 450, y: low ? 560 : 270, bob: 50 });
+      lv.rings.push({ x: x + 150, y: low ? 300 : 480, n: 6 });
+      x += 900;
+    },
+  };
+  const names = Object.keys(blocks);
+  const count = Math.min(GEN_MIN_BLOCKS + Math.floor((n - 3) / 2), GEN_MAX_BLOCKS);
+  let last = '';
+  for (let i = 0; i < count; i++) {
+    let name = names[Math.floor(r() * names.length)];
+    if (name === last) name = names[(names.indexOf(name) + 1) % names.length];
+    blocks[name]();
+    last = name;
+  }
+  lv.goalX = x + 700; // the sea stops with the chest on screen; everything above ends before goalX - 480
+  lv.floor.push([x + 3000, 650]);
+  return lv;
+}
 
 // ---------- geometry ----------
 
@@ -147,7 +254,8 @@ interface Coral { img: Img; x: number }
 const CHUNK = 512;
 
 export class DumplingScene extends Phaser.Scene {
-  private lv: DiveLevel = LEVELS[0];
+  private lv: DiveLevel = CORAL_REEF;
+  private levelNo = 1;
   private dumpling!: Img;
   private carried!: Img; // coral balanced on her snoot
   private rings: Ring[] = [];
@@ -183,7 +291,8 @@ export class DumplingScene extends Phaser.Scene {
 
   create(): void {
     // Scenes are reused on restart, so reset all state here.
-    const lv = (this.lv = LEVELS[levelIndex % LEVELS.length]);
+    this.levelNo = loadLevel('dumpling');
+    const lv = (this.lv = levelFor(this.levelNo));
     this.rings = [];
     this.shrimp = [];
     this.snakes = [];
@@ -208,7 +317,8 @@ export class DumplingScene extends Phaser.Scene {
 
     gradientBackground(this, lv.theme.waterTop, lv.theme.waterBottom);
     const sky = this.add.graphics().setScrollFactor(0).setDepth(-90);
-    sky.fillGradientStyle(0xb3e5fc, 0xb3e5fc, 0xfff8e1, 0xfff8e1, 1).fillRect(0, 0, W, SURFACE_Y);
+    const [skyTop, skyBottom] = [lv.theme.skyTop ?? 0xb3e5fc, lv.theme.skyBottom ?? 0xfff8e1];
+    sky.fillGradientStyle(skyTop, skyTop, skyBottom, skyBottom, 1).fillRect(0, 0, W, SURFACE_Y);
     sky.fillStyle(0xffffff, 0.9).fillEllipse(900, 60, 140, 40).fillEllipse(940, 48, 90, 44).fillEllipse(300, 90, 120, 34);
     const rays = this.add.graphics().setScrollFactor(0).setDepth(-40);
     rays.fillStyle(0xffffff, 0.06);
@@ -263,7 +373,8 @@ export class DumplingScene extends Phaser.Scene {
     this.setScore = addCounter(this, 'ring', 0.5);
     this.cameras.main.setScroll(0, 0);
     this.cameras.main.fadeIn(400);
-    floatText(this, W / 2, H / 2, levelIndex === 0 ? 'Hold to swim up!' : 'Dive!', 52);
+    levelBanner(this, this.levelNo);
+    if (this.levelNo === 1) this.time.delayedCall(1800, () => floatText(this, W / 2, H / 2, 'Hold to swim up!', 52));
   }
 
   // ---------- building the sea ----------
@@ -272,7 +383,7 @@ export class DumplingScene extends Phaser.Scene {
     const lv = this.lv;
     const th = lv.theme;
     const end = lv.goalX + W + 400;
-    const r = rng(23 + levelIndex);
+    const r = rng(23 + this.levelNo);
     const V = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
 
     for (let cx = -CHUNK; cx < end; cx += CHUNK) {
@@ -659,7 +770,7 @@ export class DumplingScene extends Phaser.Scene {
     this.tweens.add({ targets: this.dumpling, alpha: 0.3, duration: 120, yoyo: true, repeat: 5, onComplete: () => this.dumpling.setAlpha(1) });
   }
 
-  /** Reached the treasure chest: it pops open, then on to the next dive. */
+  /** Reached the treasure chest: it pops open, then tracing a word before the next dive. */
   private openChest(): void {
     this.finished = true;
     this.chest.setTexture('chestOpen');
@@ -671,12 +782,12 @@ export class DumplingScene extends Phaser.Scene {
       this.time.delayedCall(i * 150, () => sparkleBurst(this, this.chest.x + Phaser.Math.Between(-80, 80), this.chest.y - Phaser.Math.Between(60, 200), colors[i % colors.length]));
     }
     floatText(this, this.dumpling.x + 200, this.y - 80, 'Treasure!', 56, '#ffd54f');
+    // Then: trace a word, and on to the next level.
     this.time.delayedCall(NEXT_LEVEL_MS, () => {
-      this.cameras.main.fadeOut(400);
-      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-        levelIndex = (levelIndex + 1) % LEVELS.length;
-        this.scene.restart();
-      });
+      saveLevel('dumpling', this.levelNo + 1);
+      const th = this.lv.theme;
+      this.scene.launch('Trace', { word: wordForLevel(this.levelNo), hero: 'dumpling', returnTo: 'Dumpling', top: th.waterTop, bottom: th.waterBottom });
+      this.scene.pause();
     });
   }
 }

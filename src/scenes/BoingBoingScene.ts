@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { boing, bigBoing, ding, hiss, skitter, bonk, yay, pop, zoom, whee } from '../audio/sfx';
 import { KITTY_LINES, pick } from '../game/characters';
+import { loadLevel, saveLevel } from '../game/progress';
+import { wordForLevel } from '../game/letters';
 import { playMusic } from '../audio/music';
-import { W, H, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, SpeechBubble, gradientBackground } from '../game/ui';
+import { W, H, levelBanner, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, SpeechBubble, gradientBackground } from '../game/ui';
 
 // Boing-Boing's Big Adventure: a speedy, explorable platformer.
 // Hold ◀ / ▶ (left side of the screen) to run, tap the right side to jump (tap again
@@ -43,7 +45,7 @@ const KITTY_LAG = 22; // frames Kitty Cat trails behind on Boing-Boing's path
 type Pt = [number, number] | [number, number, 'lin'];
 interface HeartSpec { x: number; n: number; y?: number; dx?: number; dy?: number; arc?: number } // no y = follow the ground
 interface PlatformSpec { x: number; y: number; w: number; dx?: number; dy?: number; ms?: number } // dx/dy = moving
-interface Theme { skyTop: number; skyBottom: number; grass: number; grassEdge: number; dirt: number; deepDirt: number; pebble: number; hillTint: number }
+interface Theme { skyTop: number; skyBottom: number; grass: number; grassEdge: number; dirt: number; deepDirt: number; pebble: number; hillTint: number; treeTint?: number; cloudTint?: number }
 interface LevelSpec {
   theme: Theme;
   width: number;
@@ -150,9 +152,171 @@ const SUNSET: LevelSpec = {
   spiders: [{ x: 3100, top: 900, drop: 350 }, { x: 6650, top: 500, drop: 350 }, { x: 7650, top: 1000, drop: 300 }, { x: 13200, top: 900, drop: 470 }],
 };
 
-/** Played in order; finishing one moves on to the next (and back to the first). */
-const LEVELS = [MEADOW, SUNSET];
-let levelIndex = 0; // remembered while the game is open, so coming back from the menu carries on
+// ---------- endless levels ----------
+// Levels 1 and 2 are the hand-built ones above. From level 3 on, levels are generated from
+// building blocks (hills, ramps over holes, loops, a mushroom high route, platform hops…),
+// seeded by the level number so each level is always the same. They never run out.
+// Backgrounds cycle through THEMES. Her level is remembered on the device (game/progress.ts).
+
+const GEN_MIN_BLOCKS = 3; // building blocks in level 3…
+const GEN_MAX_BLOCKS = 5; // …growing slowly to this many (keeps levels short)
+
+const THEMES: Theme[] = [
+  MEADOW.theme,
+  SUNSET.theme,
+  // Forest
+  { skyTop: 0x80cbc4, skyBottom: 0xe8f5e9, grass: 0x43a047, grassEdge: 0x2e7d32, dirt: 0x8d6e63, deepDirt: 0x6d4c41, pebble: 0x5d4037, hillTint: 0xa5d6a7, treeTint: 0x9ccc65 },
+  // Candy land
+  { skyTop: 0xf8bbd0, skyBottom: 0xfff9c4, grass: 0xf48fb1, grassEdge: 0xec407a, dirt: 0xffe0b2, deepDirt: 0xffcc80, pebble: 0xff8a65, hillTint: 0xffc1e3, treeTint: 0xffb3d9 },
+  // Snowy
+  { skyTop: 0xb3e5fc, skyBottom: 0xffffff, grass: 0xffffff, grassEdge: 0xcfd8dc, dirt: 0x90a4ae, deepDirt: 0x78909c, pebble: 0x607d8b, hillTint: 0xe3f2fd, treeTint: 0xe0f7fa },
+  // Desert
+  { skyTop: 0xffcc80, skyBottom: 0xfff8e1, grass: 0xffd54f, grassEdge: 0xffb300, dirt: 0xe6b980, deepDirt: 0xd4a373, pebble: 0xb08968, hillTint: 0xffe0b2, treeTint: 0xc5e1a5 },
+  // Autumn
+  { skyTop: 0xffab91, skyBottom: 0xfff3e0, grass: 0xff8a65, grassEdge: 0xf4511e, dirt: 0xa1887f, deepDirt: 0x8d6e63, pebble: 0x6d4c41, hillTint: 0xffccbc, treeTint: 0xffb74d },
+  // Starry night
+  { skyTop: 0x1a237e, skyBottom: 0x5c6bc0, grass: 0x66bb6a, grassEdge: 0x388e3c, dirt: 0x6d4c41, deepDirt: 0x4e342e, pebble: 0x3e2723, hillTint: 0x7986cb, treeTint: 0x9fa8da, cloudTint: 0x9fa8da },
+];
+
+function levelFor(n: number): LevelSpec {
+  if (n === 1) return MEADOW;
+  if (n === 2) return SUNSET;
+  return generateLevel(n);
+}
+
+function generateLevel(n: number): LevelSpec {
+  const r = rng(n * 7919 + 13);
+  const between = (a: number, b: number) => a + r() * (b - a);
+  const clampY = (y: number) => Phaser.Math.Clamp(y, 1180, 1460);
+  const lv: LevelSpec = {
+    theme: THEMES[(n - 1) % THEMES.length],
+    width: 0, height: 1700, startX: 200, goalX: 0,
+    terrain: [], platforms: [], springs: [], boosts: [], loops: [], hearts: [{ x: 250, n: 5 }], snakes: [], spiders: [],
+  };
+  let y = 1350;
+  let x = 900;
+  let piece: Pt[] = [[-400, y], [x, y]];
+  const flat = (len: number) => {
+    x += len;
+    piece.push([x, y]);
+  };
+  const goTo = (len: number, ny: number) => {
+    x += len;
+    y = ny;
+    piece.push([x, y]);
+  };
+
+  const blocks: Record<string, () => void> = {
+    // Two little bumps, maybe a snake.
+    hills: () => {
+      const x0 = x;
+      const base = y;
+      goTo(320, base - between(70, 110));
+      flat(180);
+      goTo(320, clampY(base + between(-60, 80)));
+      flat(200);
+      lv.hearts.push({ x: x0 + 280, n: 4 });
+      if (r() < 0.6) lv.snakes.push({ x: x0 + 640, range: 180 });
+    },
+    // Swoosh down into a dip with a boost pad, and up the other side.
+    halfpipe: () => {
+      const x0 = x;
+      const base = y;
+      goTo(480, Math.min(base + between(140, 190), 1540));
+      flat(320);
+      lv.boosts.push(x0 + 560);
+      lv.hearts.push({ x: x0 + 150, n: 7 });
+      goTo(480, clampY(base + between(-80, 40)));
+      flat(200);
+    },
+    // Dip with a boost, a straight ramp, and a jump over a hole.
+    rampGap: () => {
+      const x0 = x;
+      const bottom = Phaser.Math.Clamp(y + 170, 1380, 1540);
+      const top = bottom - 260;
+      goTo(450, bottom);
+      piece.push([x + 250, bottom, 'lin']); // straight ramp from here
+      x += 250;
+      goTo(400, top);
+      lv.boosts.push(x0 + 560);
+      lv.hearts.push({ x: x + 20, y: top - 110, n: 4, dx: 60, arc: 70 });
+      lv.terrain.push(piece);
+      x += 250;
+      piece = [[x, y]];
+      flat(450);
+    },
+    // A boost pad and a loop-de-loop.
+    loop: () => {
+      const x0 = x;
+      flat(820);
+      lv.boosts.push(x0 + 140);
+      lv.loops.push(x0 + 400);
+    },
+    // A mushroom up to a row of platforms (the high route), with rolling ground below.
+    highRoute: () => {
+      const x0 = x;
+      const base = y;
+      flat(350);
+      lv.springs.push({ x: x0 + 200 });
+      const py = base - 360;
+      lv.platforms.push({ x: x0 + 350, y: py, w: 850 });
+      lv.platforms.push({ x: x0 + 1350, y: py - 40, w: 300 });
+      lv.platforms.push({ x: x0 + 1800, y: py - 80, w: 260, dx: r() < 0.5 ? 100 : 0, ms: 3200 });
+      lv.platforms.push({ x: x0 + 2300, y: py - 20, w: 320 });
+      goTo(400, base + 90);
+      flat(400);
+      goTo(400, base);
+      flat(300);
+      goTo(400, base + 60);
+      flat(400);
+      lv.hearts.push({ x: x0 + 800, n: 5 });
+      lv.snakes.push({ x: x0 + 1500, range: 200 });
+    },
+    // Hop across a hole on three floating platforms (one moves).
+    hops: () => {
+      const x0 = x;
+      const base = y;
+      lv.terrain.push(piece);
+      lv.platforms.push({ x: x0 + 120, y: base + 30, w: 220 });
+      lv.platforms.push({ x: x0 + 480, y: base - 10, w: 220, dy: 70, ms: 2600 });
+      lv.platforms.push({ x: x0 + 840, y: base + 30, w: 200 });
+      for (const hx of [20, 370, 720, 1060]) lv.hearts.push({ x: x0 + hx, y: base - 80, n: 2, dx: 60, arc: 30 });
+      x = x0 + 1150;
+      piece = [[x, base]];
+      flat(400);
+    },
+    // Flat ground with a snake and a dangling spider.
+    critters: () => {
+      const x0 = x;
+      flat(800);
+      lv.snakes.push({ x: x0 + 220, range: 200 });
+      lv.spiders.push({ x: x0 + 620, top: y - 470, drop: 410 });
+      lv.hearts.push({ x: x0 + 80, n: 4 });
+    },
+    // A tilted mushroom that flings her forward along an arc of hearts.
+    fling: () => {
+      const x0 = x;
+      flat(1150);
+      lv.springs.push({ x: x0 + 150, diag: true });
+    },
+  };
+
+  const names = Object.keys(blocks);
+  const count = Math.min(GEN_MIN_BLOCKS + Math.floor((n - 3) / 2), GEN_MAX_BLOCKS);
+  let last = '';
+  for (let i = 0; i < count; i++) {
+    let name = names[Math.floor(r() * names.length)];
+    if (name === last) name = names[(names.indexOf(name) + 1) % names.length]; // no two the same in a row
+    blocks[name]();
+    flat(150); // a little breather between blocks
+    last = name;
+  }
+  flat(900);
+  lv.terrain.push(piece);
+  lv.goalX = x - 300;
+  lv.width = x;
+  return lv;
+}
 
 // ---------- terrain maths ----------
 
@@ -216,7 +380,8 @@ const TWO_PI = Math.PI * 2;
 const CHUNK = 512;
 
 export class BoingBoingScene extends Phaser.Scene {
-  private lv: LevelSpec = LEVELS[0];
+  private lv: LevelSpec = MEADOW;
+  private levelNo = 1;
   private terrain!: Terrain;
   private art!: Img;
   private kitty!: Img;
@@ -278,7 +443,8 @@ export class BoingBoingScene extends Phaser.Scene {
 
   create(): void {
     // Scenes are reused on restart, so reset all state here.
-    const lv = (this.lv = LEVELS[levelIndex % LEVELS.length]);
+    this.levelNo = loadLevel('boing');
+    const lv = (this.lv = levelFor(this.levelNo));
     this.chunks = [];
     this.platforms = [];
     this.hearts = [];
@@ -311,7 +477,7 @@ export class BoingBoingScene extends Phaser.Scene {
     this.terrain = new Terrain(lv.terrain);
 
     gradientBackground(this, lv.theme.skyTop, lv.theme.skyBottom);
-    this.clouds = this.add.tileSprite(0, 30, W, 160, 'clouds').setOrigin(0).setScrollFactor(0).setDepth(-60);
+    this.clouds = this.add.tileSprite(0, 30, W, 160, 'clouds').setOrigin(0).setScrollFactor(0).setDepth(-60).setTint(lv.theme.cloudTint ?? 0xffffff);
     this.hills = this.add.tileSprite(0, H - 300, W, 256, 'hills').setOrigin(0).setScrollFactor(0).setDepth(-50).setScale(1, 1.1).setTint(lv.theme.hillTint);
     this.hills.tilePositionY = 1; // stops the hills' bottom row wrapping round as a thin line along their top
 
@@ -348,7 +514,8 @@ export class BoingBoingScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setScroll(this.px - W / 2, this.py - H * 0.55);
 
-    this.time.delayedCall(700, () => {
+    levelBanner(this, this.levelNo);
+    this.time.delayedCall(1800, () => {
       this.bubble.say(pick(KITTY_LINES.start), 2500);
       if (!this.everPressedRight) this.rightHint = this.pulse(this.btnRight, -1);
     });
@@ -403,7 +570,7 @@ export class BoingBoingScene extends Phaser.Scene {
     for (let x = -200; x < lv.width; x += 450 + r() * 450) {
       const y = ground(x);
       if (y === undefined || lv.loops.some((l) => Math.abs(l - x) < 450)) continue;
-      this.add.image(x, y + 14, 'tree').setOrigin(0.5, 1).setDepth(2).setScale(0.8 + r() * 0.4);
+      this.add.image(x, y + 14, 'tree').setOrigin(0.5, 1).setDepth(2).setScale(0.8 + r() * 0.4).setTint(lv.theme.treeTint ?? 0xffffff);
     }
 
     // Loops: a corkscrew ring of dirt and grass that she rides around the inside of.
@@ -974,9 +1141,10 @@ export class BoingBoingScene extends Phaser.Scene {
     sparkleBurst(this, this.kitty.x, this.kitty.y, 0xa8d8ff);
   }
 
-  /** Reached the heart balloon: confetti, cheering, and a big "play again" button. */
+  /** Reached the heart balloon: confetti and cheering, then tracing a word before the next level. */
   private finish(): void {
     this.finished = true;
+    const lv = this.lv;
     yay();
     this.time.delayedCall(500, () => yay());
     this.celebrate();
@@ -991,16 +1159,11 @@ export class BoingBoingScene extends Phaser.Scene {
     this.tweens.add({ targets: this.goal, y: this.goal.y - 700, angle: 8, duration: 4000, ease: 'Sine.easeIn' });
     floatText(this, this.goal.x, this.goal.y - 380, '♥ ' + this.score, 64, '#ff4f8b');
 
-    this.time.delayedCall(1800, () => {
-      const again = this.add.image(W / 2, H / 2 - 40, 'replay').setScrollFactor(0).setDepth(1001).setScale(0);
-      this.tweens.add({ targets: again, scale: 1, duration: 400, ease: 'Back.easeOut' });
-      this.tweens.add({ targets: again, angle: { from: -8, to: 8 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: 400 });
-      again.setInteractive({ useHandCursor: true }).on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => {
-        e.stopPropagation();
-        boing();
-        levelIndex = (levelIndex + 1) % LEVELS.length;
-        this.scene.restart();
-      });
+    // Then: trace a word, and on to the next level.
+    this.time.delayedCall(2600, () => {
+      saveLevel('boing', this.levelNo + 1);
+      this.scene.launch('Trace', { word: wordForLevel(this.levelNo), hero: 'boing', returnTo: 'BoingBoing', top: lv.theme.skyTop, bottom: lv.theme.skyBottom });
+      this.scene.pause();
     });
   }
 
