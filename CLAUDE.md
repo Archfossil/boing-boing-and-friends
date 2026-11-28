@@ -53,7 +53,7 @@ src/
   scenes/
     BootScene.ts          Loads real art (when it exists) then generates placeholders
     MenuScene.ts          Pick-a-friend screen
-    BoingBoingScene.ts    Endless platformer: Boing-Boing + Kitty Cat vs Snakes & Spiders
+    BoingBoingScene.ts    Speedy explorable platformer (hills, loops, springs, 2 levels) with Kitty Cat
     DumplingScene.ts      Underwater: swim through rings, eat shrimp, dodge sea-snakes
     SushiCatScene.ts      Catch falling ingredients to make sushi rolls (shrimp-heavy!)
 docs/                     Design docs — read GAME_DESIGN.md and CHARACTERS.md before gameplay work
@@ -80,7 +80,11 @@ public/                   Static files (manifest, icon, future assets/)
 ## Gotchas learned so far
 
 - In Arcade physics, a **circle body on flat static ground slowly sinks** if the sprite is also being
-  scaled every frame. Boing-Boing uses an invisible box body + a separate `playerArt` image for squash & stretch.
+  scaled every frame. (Boing-Boing no longer uses Arcade: see the next point.)
+- **Boing-Boing's scene has its own little physics**, not Arcade bodies: the ground is a smooth height-field
+  (`Terrain.sample(x)` → height + slope), so she can run up/down hills, keep momentum and ride loops.
+  Levels are plain data (`LevelSpec`) at the top of `BoingBoingScene.ts` — add points/platforms/springs there.
+  Loops need flat ground ~240px before and ~360px after the entry x.
 - `physics.add.collider(group, single, cb)` calls `cb(single, groupChild)` — Phaser puts the single
   object first. Put the single object first yourself so arguments read naturally.
 - Mobile browsers block audio until a tap: `unlockAudio()` is called from the menu's first tap.

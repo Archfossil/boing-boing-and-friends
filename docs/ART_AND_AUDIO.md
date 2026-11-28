@@ -25,6 +25,8 @@ All sprites are currently drawn in code in `src/game/textures.ts`. To use real a
 | `roll` | 64×64 | SushiCat |
 | `ring`, `heart`, `bubble`, `sparkle`, `home` | various | UI / pickups |
 | `grass`, `hills`, `seaweed` | tiles | backgrounds |
+| `mushroom`, `boostPad`, `tree`, `goal` | 112×80, 100×30, 160×220, 200×340 (bottom-centre origin) | BoingBoing level pieces |
+| `btnLeft`, `btnRight`, `btnJump`, `replay` | 150×150, 160×160 | BoingBoing on-screen controls |
 
 ### Making art from the real stuffed animals (fun parent project)
 

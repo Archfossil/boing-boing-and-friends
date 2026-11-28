@@ -34,7 +34,10 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 
 ## Phase 4 — More to do
 - Sticker book: earn stickers in each game, view them all in a "Friends" scrapbook (localStorage)
-- Boing-Boing: themed zones that change over distance (meadow → forest → candy land → night sky)
+- ✅ Boing-Boing adventure: real ◀ ▶ + jump controls, hand-built levels with rolling hills & momentum,
+  loop-de-loops, boost pads, springy & diagonal mushrooms, high/low routes, moving platforms,
+  bop-the-baddie, goal balloon. Two levels: Meadow Hills, Sunset Valley
+- Boing-Boing: more levels (forest → candy land → night sky); a level-select map with pictures
 - Dumpling: friendly fish schools, treasure chests, "ring rainbow" bonus
 - Sushi-cat: customers (Boing-Boing, Kitty, Dumpling) order rolls; "Shrimp Party" bonus where it rains shrimp
 - Matter.js experiment for Sushi-cat: ingredients pile and wobble in a bowl

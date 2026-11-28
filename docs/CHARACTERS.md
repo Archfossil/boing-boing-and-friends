@@ -9,7 +9,7 @@ Colors are defined in `src/game/characters.ts` (`COLORS`) — keep this table in
 - **Looks:** little, **pink**, very **round** fox. Pointy ears, small fluffy tail, cream/white muzzle, rosy cheeks.
 - **Color:** pink `#ff8fc8`, muzzle `#fff4fa`
 - **Personality:** brave, bouncy, always moving forward. Says "Boing!"
-- **Game:** the endless platformer. Jumps (and double-jumps) over gaps, snakes and spiders.
+- **Game:** the speedy adventure platformer. Runs over hills, zooms round loops, bops snakes and spiders.
 
 ### Kitty Cat 🐱 — the best friend
 - **Looks:** little **light-blue** cat, pale belly, pink nose, whiskers.
@@ -37,7 +37,7 @@ Colors are defined in `src/game/characters.ts` (`COLORS`) — keep this table in
 ### Snakes 🐍
 - **Green** `#4caf50` with a light belly, googly eyes, little red tongue.
 - **Always "hisssss"** (`hiss()`) when they show up or bump you.
-- Appear in: Boing-Boing (ground), Dumpling (sea-snakes).
+- Appear in: Boing-Boing (patrolling the ground — jump on them to bop them away), Dumpling (sea-snakes).
 
 ### Spiders 🕷️
 - **Black** `#222222`, big white cartoon eyes, 8 legs.

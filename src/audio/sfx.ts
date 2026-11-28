@@ -217,3 +217,30 @@ export function swish(): void {
   src.start(t);
   src.stop(t + 0.3);
 }
+
+/** Boost pad: a quick rising "zooom!". */
+export function zoom(): void {
+  const ac = ready('zoom', 250);
+  if (!ac) return;
+  const t = ac.currentTime;
+  const o = ac.createOscillator();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(180, t);
+  o.frequency.exponentialRampToValueAtTime(900, t + 0.3);
+  const lp = ac.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(800, t);
+  lp.frequency.exponentialRampToValueAtTime(3000, t + 0.3);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.12, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+  o.connect(lp).connect(g).connect(ac.destination);
+  o.start(t);
+  o.stop(t + 0.4);
+}
+
+/** Loop-de-loop: a long sliding "wheeee!". */
+export function whee(): void {
+  tone('sine', [[0, 500], [0.35, 1200], [0.8, 700]], 0.85, 0.22, 'whee', 400);
+}
