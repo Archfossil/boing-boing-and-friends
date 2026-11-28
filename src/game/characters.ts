@@ -118,6 +118,20 @@ export const FLOYD_LINES = {
   fly: ['Whoosh!', 'Wheee!'],
 };
 
+/** Things friends say in the playroom (speech bubbles only — she doesn't need to read them). */
+export const PLAY_LINES = {
+  wheee: ['Wheee!', 'Whoa!', 'Up up up!'],
+  boing: ['Boing!', 'Hop!', 'Over you!'],
+  hi: ['Hi!', 'Hello!', 'Play with me!'],
+  bump: ['Oopsie!', 'Hee hee!', 'Bump!'],
+  snack: ['Snack time!', 'For you!', 'Yum yum!'],
+  yum: ['Yum!', 'Nom nom!', 'Thank you!'],
+  piano: ['La la la!', 'Music!'],
+  dance: ['Dance time!', "Let's dance!"],
+  fly: ['Hold on!', 'Up we go!'],
+  splash: ['Splash!', 'Sploosh!'],
+};
+
 /** Things Taco the dancing penguin says (speech bubble only). */
 export const TACO_LINES = {
   watch: ['Watch me!', 'Look at me!', 'My turn!'],

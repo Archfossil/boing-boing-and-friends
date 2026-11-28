@@ -11,7 +11,7 @@ const MUSIC_VOLUME = 0.07; // overall music loudness (sound effects are ~0.2–0
 const LOOKAHEAD_S = 0.25; // how far ahead notes are scheduled
 const TICK_MS = 80;
 
-export type Theme = 'menu' | 'boing' | 'dumpling' | 'sushi' | 'art' | 'dance';
+export type Theme = 'menu' | 'boing' | 'dumpling' | 'sushi' | 'art' | 'dance' | 'play';
 
 interface Tune {
   bpm: number;
@@ -81,6 +81,16 @@ const TUNES: Record<Theme, Tune> = {
       71, _, _, 74, _, _, 77, _,   76, _, 74, _, 72, _, _, _,
     ],
     bass: [48, 55, 52, 55, 50, 57, 53, 57, 47, 55, 50, 55, 48, 55, 48, 48],
+  },
+  // Lazy and cosy, for the playroom (sparse, so the toy piano and dancing stand out).
+  play: {
+    bpm: 88,
+    melodyWave: 'triangle',
+    melody: [
+      76, _, _, _, 79, _, _, _,   77, _, 76, _, 74, _, _, _,
+      72, _, _, _, 76, _, _, _,   74, _, 72, _, 71, _, _, _,
+    ],
+    bass: [48, 55, 53, 57, 50, 57, 55, 59, 48, 55, 53, 57, 55, 50, 48, 48],
   },
 };
 

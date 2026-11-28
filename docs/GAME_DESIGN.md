@@ -24,7 +24,8 @@ Menu (pick a friend)
  ├── Sushi-cat's Sushi Shop                             — catch, then cook (trace dotted lines)
  ├── Mani the Music Moose's Keyboard                    — falling-notes music game
  ├── Floyd's Cave Paintings                             — paint, then spell what you painted
- └── Taco's Dance Floor                                 — copy the dance (memory game)
+ ├── Taco's Dance Floor                                 — copy the dance (memory game)
+ └── The Playroom                     (everyone!)       — pick friends up, toss them, watch them play
 ```
 
 Planned later: a "Friends" sticker book (collect stickers from all games), and the
@@ -229,6 +230,36 @@ Tunables at the top of `DanceScene.ts`: `START_STEPS`, `MAX_STEPS`, `SHOW_HOLD_M
 
 **Ideas:** more moves (spin, flap, waddle), Peso doing a solo dance she makes up herself, a "mirror"
 mode, Boing-Boing and friends joining the dance party.
+
+## 7. The Playroom — everyone together
+
+No goals, no levels, nothing to win: a cosy room where all the friends hang out, and she can pick
+anyone up and put them anywhere. The wide card on the menu.
+
+| | |
+|---|---|
+| Pick up | **Press on a friend** (or the beach ball) and they wriggle in her fingers; drag them anywhere. |
+| Place / toss | Let go to put them down (they drop onto whatever is below), or **flick** to toss them — they tumble, bounce, and bump into friends they hit ("Oopsie!", hearts). |
+| Tap | A quick tap does their trick: Boing-Boing big-boings and spins, Kitty hops with hearts, Dumpling flips, Sushi-cat throws a snack to the nearest friend, Mani plays a chord, Floyd flies up, Taco & Peso twirl. |
+| Furniture | **Chairs** (drop a friend on one → they sit at the table), **table** and **piano** tops (stand on them), **paddling pool** (splash, swim), **trampoline** (boing ×3, then hop off), **disco mat**. |
+| Tap furniture | Piano: one note of Twinkle Twinkle per tap, keys light up, nearby friends bop. Disco mat: tiles flash, friends on it dance, Taco & Peso come over. Pool: splash (Dumpling leaps). Trampoline: boing (Boing-Boing comes to bounce). Table: a snack pops out for whoever's sitting there. |
+
+Left alone, they play by themselves and with each other (weights in `PLANS`):
+
+- **Boing-Boing** runs at friends and boings right over them (leapfrog); loves the trampoline.
+- **Kitty Cat** follows Boing-Boing around; sits at the table; kicks the ball.
+- **Sushi-cat** hands out snacks (cookies, pizza, sushi, cheese; Dumpling gets shrimp) — friends sitting at the table first. They munch with hearts.
+- **Mani** goes to the toy piano and plays a tune (Twinkle, Mary, Hot Cross Buns, Ode to Joy).
+- **Floyd** flies around, perches on the table or piano, and swoops down to **carry a friend** off — then drops them onto the trampoline, into the pool, onto a chair or the floor.
+- **Taco & Peso** meet on the disco mat and **dance together** (hops, spins, wiggles, lights, music).
+- **Dumpling** lives in the paddling pool, leaping and splashing; put her anywhere else and she flops back.
+- Everyone wanders, kicks the beach ball, says hi to nearby friends, sits at the table now and then, and goes for a swim.
+
+Speech bubbles are short and optional (no reading needed). Tunables at the top of `PlayroomScene.ts`
+(gravity, throw speed, how long friends sit/swim, how often Floyd carries someone, how chatty they are).
+
+**Ideas:** more toys (blocks to stack with Matter.js, a slide, a toy box), a bedtime mode with the
+lights down, the baddies visiting as silly guests, stickers from the games decorating the walls.
 
 ## Between levels: Trace the word
 

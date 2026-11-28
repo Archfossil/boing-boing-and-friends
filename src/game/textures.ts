@@ -420,6 +420,78 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(0xd7a86e).fillRoundedRect(20, 2, 110, 26, 12);
     g.fillStyle(0xe8c495).fillRoundedRect(28, 6, 94, 6, 3);
   }],
+  // ---------- Playroom ----------
+  // Little table (origin bottom-centre; the top is the first ~18px).
+  playTable: [190, 95, (g) => {
+    g.fillStyle(0xe65100).fillRect(18, 20, 14, 75).fillRect(158, 20, 14, 75);
+    g.fillStyle(0xffcc80).fillRoundedRect(0, 0, 190, 18, 8);
+    g.fillStyle(0xef5350).fillRect(6, 14, 178, 10);
+    g.fillStyle(0xffffff);
+    for (let x = 6; x < 184; x += 20) g.fillRect(x, 14, 10, 10);
+  }],
+  // Little chair, back on the left (flip it for the other side). Seat top 60px down.
+  playChair: [80, 110, (g) => {
+    g.fillStyle(0x66bb6a).fillRoundedRect(4, 0, 16, 72, 7);
+    g.fillStyle(0xa5d6a7).fillCircle(12, 14, 4);
+    g.fillStyle(0x388e3c).fillRect(8, 72, 10, 38).fillRect(62, 72, 10, 38);
+    g.fillStyle(0x81c784).fillRoundedRect(0, 60, 80, 14, 6);
+  }],
+  // Toy piano with rainbow keys.
+  toyPiano: [190, 110, (g) => {
+    g.fillStyle(0xad1457).fillRect(16, 64, 12, 46).fillRect(162, 64, 12, 46);
+    g.fillStyle(0xec407a).fillRoundedRect(0, 0, 190, 70, 14);
+    g.fillStyle(0xf48fb1).fillRoundedRect(6, 4, 178, 6, 3);
+    const cols = [0xff6b6b, 0xffa94d, 0xffd43b, 0x69db7c, 0x4dabf7, 0xb197fc, 0xf783ac, 0x20c997];
+    const kw = 174 / 8;
+    g.fillStyle(0xffffff).fillRect(8, 10, 174, 48);
+    cols.forEach((c, i) => g.fillStyle(c).fillRoundedRect(8 + i * kw + 1.5, 12, kw - 3, 44, 4));
+    g.fillStyle(0x2b1d3a);
+    for (const i of [0, 1, 3, 4, 5]) g.fillRoundedRect(8 + (i + 1) * kw - 5, 10, 10, 24, 2);
+  }],
+  // Paddling pool: water (behind swimmers) and the inflatable rings (in front of them).
+  poolBack: [250, 50, (g) => {
+    g.fillStyle(0x4fc3f7).fillEllipse(125, 25, 240, 44);
+    g.fillStyle(0x81d4fa).fillEllipse(105, 20, 140, 16);
+  }],
+  poolFront: [250, 74, (g) => {
+    g.fillStyle(0x80deea).fillRoundedRect(0, 48, 250, 26, 13);
+    g.fillStyle(0xfff59d).fillRoundedRect(0, 24, 250, 26, 13);
+    g.fillStyle(0xff8a80).fillRoundedRect(0, 0, 250, 26, 13);
+    g.fillStyle(0xffffff, 0.6).fillEllipse(60, 8, 50, 6).fillEllipse(70, 32, 40, 6).fillEllipse(80, 56, 40, 6);
+  }],
+  // Trampoline: bouncy mat on top (about 12px down), legs below.
+  trampoline: [170, 70, (g) => {
+    g.lineStyle(8, 0x5e35b1);
+    g.lineBetween(24, 18, 12, 68).lineBetween(146, 18, 158, 68).lineBetween(85, 22, 85, 68);
+    g.fillStyle(0x7e57c2).fillEllipse(85, 14, 170, 26);
+    g.fillStyle(0x37474f).fillEllipse(85, 13, 136, 14);
+    g.fillStyle(0xffd43b);
+    for (let i = 0; i < 8; i++) g.fillCircle(85 + Math.cos((i / 8) * Math.PI * 2) * 76, 14 + Math.sin((i / 8) * Math.PI * 2) * 11, 3);
+  }],
+  // Beach ball.
+  toyBall: [64, 64, (g) => {
+    const cols = [0xff6b6b, 0xffffff, 0x4dabf7, 0xffffff, 0xffd43b, 0xffffff];
+    cols.forEach((c, i) => {
+      g.fillStyle(c);
+      g.slice(32, 32, 30, (i / 6) * Math.PI * 2, ((i + 1) / 6) * Math.PI * 2, false);
+      g.fillPath();
+    });
+    g.fillStyle(0xffffff).fillCircle(32, 32, 6);
+    g.lineStyle(2, 0xe0e0e0).strokeCircle(32, 32, 30);
+    g.fillStyle(0xffffff, 0.5).fillEllipse(22, 16, 14, 8);
+  }],
+  // Snacks Sushi-cat hands out.
+  cookie: [48, 48, (g) => {
+    g.fillStyle(0xd7a86e).fillCircle(24, 24, 21);
+    g.fillStyle(0xe8c48a).fillCircle(20, 19, 8);
+    g.fillStyle(0x5d4037).fillCircle(16, 18, 3).fillCircle(30, 14, 3).fillCircle(28, 30, 3).fillCircle(16, 32, 2.5).fillCircle(36, 24, 2.5);
+  }],
+  pizzaSlice: [52, 52, (g) => {
+    g.fillStyle(0xffca28).fillTriangle(26, 50, 4, 8, 48, 8);
+    g.fillStyle(0xffe082).fillTriangle(26, 44, 10, 12, 30, 12);
+    g.fillStyle(0xd7a86e).fillRoundedRect(2, 2, 48, 11, 5);
+    g.fillStyle(0xe53935).fillCircle(20, 20, 5).fillCircle(32, 24, 4.5).fillCircle(26, 36, 4);
+  }],
   // Bamboo rolling mat for the roll-making animation.
   mat: [280, 160, (g) => {
     g.fillStyle(0xd7b377).fillRoundedRect(0, 0, 280, 160, 14);
