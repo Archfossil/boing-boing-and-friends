@@ -21,7 +21,8 @@ Everything bounces, wobbles and sparkles. Nothing punishes her.
 Menu (pick a friend)
  ├── Boing-Boing's Big Adventure     (with Kitty Cat)  — speedy explorable platformer
  ├── Dumpling's Ring Swim                               — underwater swimmer
- └── Sushi-cat's Sushi Shop                             — catch & cook
+ ├── Sushi-cat's Sushi Shop                             — catch & cook
+ └── Mani the Music Moose's Keyboard                    — falling-notes music game
 ```
 
 Planned later: a "Friends" sticker book (collect stickers from all games), and the
@@ -86,6 +87,21 @@ friendly fish schools, treasure chests, a "ring rainbow" bonus row.
 who come to eat the rolls, a "Shrimp Party" bonus round where it rains shrimp, Matter.js stacking
 where ingredients pile into a bowl.
 
+## 4. Mani the Music Moose — falling-notes keyboard
+
+| | |
+|---|---|
+| Control | **Tap a key** — six big rainbow keys (C D E F G A) along the bottom. Tapping anywhere in a lane counts. A S D F G H or 1–6 on a computer. |
+| Play | Coloured notes fall down the lanes onto rings above the keys. Tap the matching colour as a note reaches its ring and it plays. |
+| Never fail | If she isn't ready, the note **waits** on its ring, the key glows and the ring pulses; after a few seconds Mani says "This one!". The song moves at her pace. |
+| Wrong key | Just plays that note (it's also a toy piano). Nothing is lost. |
+| In time | Notes keep flowing with the song's real rhythm; every 5 in a row → "Groovy!" |
+| End of song | Confetti, Boing-Boing & Kitty pop up to cheer, Mani **plays the whole song back** ("You played this!"), then the next song starts. |
+| Songs | Hot Cross Buns, Mary Had a Little Lamb, Twinkle Twinkle Little Star, Frère Jacques, Ode to Joy — all public domain. Written as note names in `SONGS` at the top of `MusicMooseScene.ts` (e.g. `"C C G G A A G2"`, `.5` = half beat). |
+
+**Ideas:** a picture song-picker, animal-sound instrument modes (moo-piano!), a drum backing beat,
+recording her own tune and playing it back, Mani's friends as a band.
+
 ---
 
 ## Audio
@@ -102,6 +118,7 @@ All sounds are synthesized (see `src/audio/sfx.ts`) so the game ships with zero 
 | `bonk()` | Bumped a baddie | Gentle. |
 | `yay()` | Milestone, roll made | Little arpeggio. |
 | `swish()` | Swim stroke | |
+| `note(midi)` | Mani's keyboard | Soft bell-ish piano, real pitches. |
 | `zoom()` | Boost pad | Rising buzz. |
 | `whee()` | Loop-de-loop | Sliding whistle. |
 

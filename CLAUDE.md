@@ -56,6 +56,7 @@ src/
     BoingBoingScene.ts    Speedy explorable platformer (hills, loops, springs, 2 levels) with Kitty Cat
     DumplingScene.ts      Underwater: swim through rings, eat shrimp, dodge sea-snakes
     SushiCatScene.ts      Catch falling ingredients to make sushi rolls (shrimp-heavy!)
+    MusicMooseScene.ts    Mani the Music Moose: falling notes onto a rainbow keyboard; notes wait for her
 docs/                     Design docs — read GAME_DESIGN.md and CHARACTERS.md before gameplay work
 public/                   Static files (manifest, icon, future assets/)
 ```
@@ -63,7 +64,7 @@ public/                   Static files (manifest, icon, future assets/)
 ## Conventions
 
 - **Art swap contract:** placeholder textures are generated under fixed keys
-  (`boing`, `kitty`, `dumpling`, `sushi`, `snake`, `spider`, `shrimp`, `ring`, …).
+  (`boing`, `kitty`, `dumpling`, `sushi`, `mani`, `snake`, `spider`, `shrimp`, `ring`, …).
   To add real art, load an image with the same key in `BootScene.preload()`; `makeTextures`
   skips keys that already exist. Don't rename keys without updating every scene.
 - **Sound contract:** call the named functions in `audio/sfx.ts` (`hiss()`, `skitter()`, …).
@@ -88,6 +89,7 @@ public/                   Static files (manifest, icon, future assets/)
 - `physics.add.collider(group, single, cb)` calls `cb(single, groupChild)` — Phaser puts the single
   object first. Put the single object first yourself so arguments read naturally.
 - Mobile browsers block audio until a tap: `unlockAudio()` is called from the menu's first tap.
+- Mani's scene calls `stopMusic()` instead of `playMusic()` — her keyboard playing is the music there.
 
 ## Working on this repo
 

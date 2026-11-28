@@ -32,6 +32,13 @@ Colors are defined in `src/game/characters.ts` (`COLORS`) — keep this table in
 - **Personality:** cheerful chef. **Loves shrimp** — shrimp shows up as much as possible.
 - **Game:** catch falling ingredients and make sushi rolls.
 
+### Mani the Music Moose 🫎 — the musician
+- **Looks:** cuddly **brown** moose, big soft tan nose, cream **antlers**, little pink bow tie.
+  *(Placeholder look — update to match the real stuffie.)*
+- **Color:** brown `#9c6644`, nose `#d9a679`, antlers `#f2d7a7`
+- **Personality:** cheerful and encouraging; bops his head to every note. Says "Groovy!", "Bravo!"
+- **Game:** the falling-notes keyboard game. Lines live in `MANI_LINES` in `src/game/characters.ts`.
+
 ## Villains (silly, never scary)
 
 ### Snakes 🐍

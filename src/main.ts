@@ -4,6 +4,7 @@ import { MenuScene } from './scenes/MenuScene';
 import { BoingBoingScene } from './scenes/BoingBoingScene';
 import { DumplingScene } from './scenes/DumplingScene';
 import { SushiCatScene } from './scenes/SushiCatScene';
+import { MusicMooseScene } from './scenes/MusicMooseScene';
 import { W, H } from './game/ui';
 import { fullscreenOnFirstTap, registerServiceWorker } from './game/device';
 
@@ -14,7 +15,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: W, height: H },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 1400 }, debug: false } },
   input: { activePointers: 3 },
-  scene: [BootScene, MenuScene, BoingBoingScene, DumplingScene, SushiCatScene],
+  scene: [BootScene, MenuScene, BoingBoingScene, DumplingScene, SushiCatScene, MusicMooseScene],
 });
 
 fullscreenOnFirstTap();
