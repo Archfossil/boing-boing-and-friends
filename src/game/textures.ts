@@ -149,6 +149,23 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.lineStyle(12, 0xffd54f).strokeCircle(50, 50, 42);
     g.lineStyle(4, 0xfff59d).strokeCircle(50, 50, 46);
   }],
+  // Rings split in two so Dumpling swims *through*: back half behind her, front half over her.
+  ringBack: [100, 100, (g) => {
+    g.lineStyle(12, 0xe6b800).beginPath().arc(50, 50, 42, Math.PI / 2, Math.PI * 1.5).strokePath();
+  }],
+  ringFront: [100, 100, (g) => {
+    g.lineStyle(12, 0xffd54f).beginPath().arc(50, 50, 42, -Math.PI / 2, Math.PI / 2).strokePath();
+    g.lineStyle(4, 0xfff59d).beginPath().arc(50, 50, 46, -Math.PI / 2, Math.PI / 2).strokePath();
+  }],
+  waves: [128, 28, (g) => {
+    g.fillStyle(0x81d4fa).fillRect(0, 12, 128, 16);
+    g.fillStyle(0xe1f5fe);
+    for (let i = 0; i < 4; i++) g.fillEllipse(16 + i * 32, 13, 34, 14);
+  }],
+  droplet: [14, 14, (g) => {
+    g.fillStyle(0xe1f5fe).fillCircle(7, 7, 6);
+    g.fillStyle(0xffffff).fillCircle(5, 5, 2);
+  }],
   heart: [40, 36, (g) => {
     g.fillStyle(0xff4f8b).fillCircle(12, 12, 11).fillCircle(28, 12, 11).fillTriangle(2, 16, 38, 16, 20, 34);
     g.fillStyle(0xffffff, 0.7).fillCircle(10, 9, 3);

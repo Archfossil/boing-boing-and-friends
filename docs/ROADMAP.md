@@ -20,9 +20,9 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 
 ## Phase 2 — Make it feel amazing (juice)
 - Character animations: idle bob, blink, jump squash, happy spin (tweens or spritesheets)
-- Boing-Boing: dust puffs on landing, springy mushroom pads, parallax layers
-- Kitty Cat: walk/hop animation, celebrates with Boing-Boing at milestones, more lines
-- Dumpling: surface splash & flip jump, bubble trail, rings with front/back halves (swim *through*)
+- ✅ Boing-Boing: dust puffs on landing, springy mushroom pads, parallax layers
+- ✅ Kitty Cat: walk/hop animation, celebrates with Boing-Boing at milestones, more lines
+- ✅ Dumpling: surface splash & flip jump, bubble trail, rings with front/back halves (swim *through*)
 - Sushi-cat: roll-making animation (rice spread → roll up → slice), plate of finished rolls
 - Background music loops (CC0 or homemade), quiet by default
 - Menu: characters wave/react when tapped

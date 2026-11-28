@@ -178,6 +178,26 @@ export function yay(): void {
   notes.forEach((f, i) => setTimeout(() => tone('triangle', [[0, f], [0.15, f]], 0.25, 0.2, `yay${i}`), i * 110));
 }
 
+/** Big splash: Dumpling jumping out of / diving back into the water. */
+export function splash(): void {
+  const ac = ready('splash', 150);
+  if (!ac) return;
+  const t = ac.currentTime;
+  const src = ac.createBufferSource();
+  src.buffer = noise(ac, 0.6);
+  const lp = ac.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(3500, t);
+  lp.frequency.exponentialRampToValueAtTime(400, t + 0.55);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.28, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+  src.connect(lp).connect(g).connect(ac.destination);
+  src.start(t);
+  src.stop(t + 0.6);
+}
+
 /** Water splash / swim stroke. */
 export function swish(): void {
   const ac = ready('swish', 250);
