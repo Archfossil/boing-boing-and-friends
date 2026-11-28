@@ -8,7 +8,8 @@ Everything bounces, wobbles and sparkles. Nothing punishes her.
 
 **Design pillars**
 
-1. **Toddler-proof controls** — one gesture per game (tap, hold, or slide).
+1. **Toddler-proof controls** — one gesture per game (tap, hold, or slide). Boing-Boing's adventure is the
+   one "big kid" exception: hold ◀ ▶ and tap to jump, with very forgiving rules.
 2. **Never lose** — mistakes are a bump, not an ending.
 3. **Juicy feedback** — every good action gets a sound + sparkle + bounce.
 4. **Her friends, her world** — the characters should feel like *her* stuffies.
@@ -18,7 +19,7 @@ Everything bounces, wobbles and sparkles. Nothing punishes her.
 
 ```
 Menu (pick a friend)
- ├── Boing-Boing's Bouncy Adventure  (with Kitty Cat)  — endless platformer
+ ├── Boing-Boing's Big Adventure     (with Kitty Cat)  — speedy explorable platformer
  ├── Dumpling's Ring Swim                               — underwater swimmer
  └── Sushi-cat's Sushi Shop                             — catch & cook
 ```
@@ -28,24 +29,32 @@ villains showing up as silly cameos everywhere.
 
 ---
 
-## 1. Boing-Boing's Bouncy Adventure — endless platformer
+## 1. Boing-Boing's Big Adventure — speedy explorable platformer
 
 | | |
 |---|---|
-| Control | **Tap anywhere = jump.** Tap again in the air = double jump. |
-| Movement | Boing-Boing runs right on her own at a gentle speed. |
-| Goal | Collect hearts. Every 15 hearts → celebration jingle + Kitty cheers. |
-| Baddies | Green **Snakes** slither on the ground (hiss). Black **Spiders** dangle on threads (skitter). |
-| Bumping a baddie | Small knock-back, flash, "Oopsie!" — no other penalty. |
-| Falling in a gap | Kitty Cat catches her and pops her onto the next ground with a sparkle. |
-| Kitty Cat | Follows close behind. When a baddie is coming, Kitty **warns** ("Snake! Jump!") and plays the baddie's sound so she hears it coming. About 1 in 3 times Kitty **shoos the baddie away** instead. |
+| Control | **Hold ◀ / ▶** (big zones bottom-left) to run. **Tap the right half** of the screen to jump; tap again in the air for a double jump. Arrow keys / A-D + Space on a computer. |
+| Movement | Momentum on rolling hills: downhill speeds her up, uphill slows her. Fast enough → she curls into a rolling ball. |
+| Goal | Run to the big **heart balloon** at the end of the level. Hearts everywhere to collect; every 15 → celebration. A big ↻ button then starts the next level. |
+| Set pieces | **Boost pads** (zoom!), **loop-de-loops** (always succeed — she's given enough speed), **springy mushrooms** (straight up to the high route, or tilted to fly forward), floating & **moving platforms**. |
+| Routes | Each level has a **high route** (mushroom → platforms, more hearts) and a **low route** (rolling hills); both lead on. |
+| Baddies | Green **Snakes** patrol the ground (hiss). Black **Spiders** dangle on threads (skitter). |
+| Bop! | Landing on a baddie (or rolling into it fast) bops it: it spins away dizzy, she bounces, +1 heart. |
+| Bumping a baddie | Walking into one = small knock-back, blink, "Oopsie!" — nothing is lost. |
+| Holes | Kitty says "Jump!" before each one. Falling in: Kitty catches her and pops her onto the next ground. |
+| Kitty Cat | Runs along Boing-Boing's exact path a moment behind (even round loops). Warns about baddies (and plays their sound), sometimes **shoos** them away, points "This way!" if she stands still for a while. |
 
-**Level generation:** chunks of ground 520–900 px wide; gaps 0–140 px (always clearable with one jump);
-the first chunks have no gaps or baddies. Optional floating one-way ledges with bonus hearts.
+**Levels** are data (`LevelSpec`) at the top of `BoingBoingScene.ts`: ground pieces made of points
+(smooth hills between them, or `'lin'` for a straight ramp), platforms, springs, boost pads, loops,
+hearts, snakes and spiders, plus a colour theme. Currently: **Meadow Hills** and **Sunset Valley**.
+Finishing one goes to the next; the game remembers which level you're on until it's closed.
 
-**Ideas to grow into:** springy mushrooms (big boing!), bubbles that float her up, day→sunset→night
-backgrounds over time, collectible "acorns" that unlock hats for Boing-Boing, Kitty occasionally
-riding on Boing-Boing's head.
+**Kid-proofing:** no timer, can't lose hearts, loops can't fail, up-mushrooms slow her sideways so she
+lands on the high route, the first high platform is extra long, every hole is short enough for a
+single jump, Kitty warns before holes, and the 🏠 button is always there.
+
+**Ideas to grow into:** more themed levels (forest, candy land, night sky), a picture map to pick a level,
+collectible acorns that unlock hats, a bubble shield, Kitty riding on Boing-Boing's head.
 
 ## 2. Dumpling's Ring Swim — underwater
 
@@ -93,6 +102,8 @@ All sounds are synthesized (see `src/audio/sfx.ts`) so the game ships with zero 
 | `bonk()` | Bumped a baddie | Gentle. |
 | `yay()` | Milestone, roll made | Little arpeggio. |
 | `swish()` | Swim stroke | |
+| `zoom()` | Boost pad | Rising buzz. |
+| `whee()` | Loop-de-loop | Sliding whistle. |
 
 Future: cheerful background music loop per game (with a mute toggle on the menu), and optionally
 the parent recording the characters' voices ("Boing!", "Meow!") — see ART_AND_AUDIO.md.

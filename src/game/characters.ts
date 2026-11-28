@@ -42,6 +42,13 @@ export const KITTY_LINES = {
   oops: ['Oopsie! Try again!', "It's okay!", 'Boing back up!'],
   mushroom: ['Big boing!', 'Up, up, up!', 'So high!', 'Wheee!'],
   milestone: ['Hooray!', 'Best friends!', 'Happy dance!', 'Hearts, hearts!'],
+  start: ["Let's go!", 'This way!'],
+  thisWay: ['This way!', 'Over here!', "Let's go!"],
+  jumpGap: ['Jump!', 'Big jump!'],
+  boost: ['Zoom!', 'So fast!', 'Zoom zoom!'],
+  loop: ['Loop-de-loop!', 'Wheee!', 'Round and round!'],
+  bop: ['Bop!', 'Boing!', 'Got it!', 'Bye-bye!'],
+  goal: ['You did it!', 'Hooray, Boing-Boing!', 'We made it!'],
 };
 
 export function pick<T>(arr: readonly T[]): T {

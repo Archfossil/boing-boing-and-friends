@@ -226,6 +226,60 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     for (const [x, r] of [[40, 34], [90, 44], [150, 30], [300, 40], [350, 30], [440, 46], [500, 30]]) g.fillCircle(x, 80, r);
     g.fillStyle(0xffffff, 0.25).fillCircle(84, 54, 8).fillCircle(434, 52, 9);
   }],
+  // Boost pad (Boing-Boing): a yellow strip with arrows pointing right. Origin bottom-centre.
+  boostPad: [100, 30, (g) => {
+    g.fillStyle(0xffb300).fillRoundedRect(0, 6, 100, 24, 10);
+    g.fillStyle(0xffe082).fillRoundedRect(3, 8, 94, 18, 8);
+    g.fillStyle(0xff7043);
+    for (let i = 0; i < 3; i++) g.fillTriangle(20 + i * 24, 10, 38 + i * 24, 17, 20 + i * 24, 24);
+  }],
+  // Round friendly tree, scenery only. Origin bottom-centre.
+  tree: [160, 220, (g) => {
+    g.fillStyle(0x8d6e63).fillRoundedRect(68, 110, 24, 110, 8);
+    g.fillStyle(0x81c784).fillCircle(80, 76, 60).fillCircle(42, 112, 40).fillCircle(118, 112, 40);
+    g.fillStyle(0xa5d6a7).fillCircle(60, 52, 18).fillCircle(104, 96, 12);
+    g.fillStyle(0xff8fc8).fillCircle(54, 100, 6).fillCircle(110, 66, 6).fillCircle(86, 120, 6);
+  }],
+  // Goal: a big heart balloon tied to a little post. Origin bottom-centre.
+  goal: [200, 340, (g) => {
+    g.lineStyle(3, 0x7a2d5a);
+    g.beginPath().moveTo(100, 172);
+    for (let y = 172; y <= 312; y += 10) g.lineTo(100 + Math.sin(y / 14) * 6, y);
+    g.strokePath();
+    g.fillStyle(0xff4f8b).fillCircle(70, 72, 48).fillCircle(130, 72, 48).fillTriangle(25, 92, 175, 92, 100, 168);
+    g.fillStyle(0xffffff, 0.6).fillEllipse(58, 54, 22, 30);
+    g.fillStyle(0xd81b60).fillTriangle(92, 176, 108, 176, 100, 164);
+    g.fillStyle(0xfff1d0).fillRoundedRect(84, 304, 32, 36, 8);
+    g.fillStyle(COLORS.kittyBlue).fillRect(84, 314, 32, 8);
+  }],
+  // On-screen controls: see-through circles with big pink arrows.
+  btnLeft: [150, 150, (g) => {
+    g.fillStyle(0xffffff, 0.4).fillCircle(75, 75, 70);
+    g.lineStyle(5, 0xffffff, 0.9).strokeCircle(75, 75, 70);
+    g.fillStyle(0xff8fc8).fillTriangle(36, 75, 100, 36, 100, 114);
+  }],
+  btnRight: [150, 150, (g) => {
+    g.fillStyle(0xffffff, 0.4).fillCircle(75, 75, 70);
+    g.lineStyle(5, 0xffffff, 0.9).strokeCircle(75, 75, 70);
+    g.fillStyle(0xff8fc8).fillTriangle(114, 75, 50, 36, 50, 114);
+  }],
+  btnJump: [150, 150, (g) => {
+    g.fillStyle(0xffffff, 0.4).fillCircle(75, 75, 70);
+    g.lineStyle(5, 0xffffff, 0.9).strokeCircle(75, 75, 70);
+    g.fillStyle(0xff8fc8).fillTriangle(75, 30, 30, 84, 120, 84).fillRoundedRect(55, 80, 40, 36, 6);
+  }],
+  // "Play again": a circular arrow.
+  replay: [160, 160, (g) => {
+    g.fillStyle(0xffffff, 0.95).fillCircle(80, 80, 76);
+    g.lineStyle(6, 0xff8fc8).strokeCircle(80, 80, 76);
+    g.lineStyle(16, 0xff8fc8).beginPath().arc(80, 80, 40, 0.6, 2 * Math.PI - 0.5).strokePath();
+    const a = -0.5;
+    const px = 80 + 40 * Math.cos(a);
+    const py = 80 + 40 * Math.sin(a);
+    const [tx, ty] = [-Math.sin(a), Math.cos(a)]; // direction the arrow travels
+    const [nx, ny] = [Math.cos(a), Math.sin(a)];
+    g.fillStyle(0xff8fc8).fillTriangle(px + tx * 22, py + ty * 22, px + nx * 20, py + ny * 20, px - nx * 20, py - ny * 20);
+  }],
   // Mute button: speaker with sound waves (on) / speaker with a cross (off)
   soundOn: [72, 72, (g) => {
     g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);
