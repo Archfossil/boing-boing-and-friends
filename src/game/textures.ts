@@ -16,6 +16,39 @@ function cheeks(g: G, x1: number, x2: number, y: number) {
   g.fillStyle(0xff5fa2, 0.45).fillEllipse(x1, y, 14, 8).fillEllipse(x2, y, 14, 8);
 }
 
+
+// Penguins (Taco & Peso): a posable body plus separate flippers and neckwear.
+// The body frame is 130×165; feet at the bottom middle; shoulders at (14, 86) and (116, 86).
+function penguinBody(g: G) {
+  g.fillStyle(COLORS.penguinDark).fillEllipse(65, 90, 116, 144);
+  g.fillStyle(0xffffff).fillEllipse(65, 110, 78, 92); // belly
+  g.fillStyle(0xffffff).fillEllipse(52, 52, 34, 36).fillEllipse(78, 52, 34, 36); // face
+  eye(g, 54, 52, 6);
+  eye(g, 76, 52, 6);
+  g.fillStyle(COLORS.penguinBeak).fillTriangle(56, 64, 74, 64, 65, 77);
+  cheeks(g, 44, 86, 70);
+  g.fillStyle(COLORS.penguinBeak).fillEllipse(44, 158, 36, 12).fillEllipse(86, 158, 36, 12); // feet
+}
+/** Taco's scarf: a band round the neck with a striped tail. `stripe` is drawn lighter/darker. */
+function scarfShape(g: G, color: number, stripe: number) {
+  g.fillStyle(color).fillRoundedRect(24, 74, 82, 17, 8).fillRoundedRect(76, 84, 19, 48, 6);
+  g.fillStyle(stripe).fillRect(76, 100, 19, 5).fillRect(76, 112, 19, 5);
+}
+/** Peso's neckerchief: a band and a triangle with polka dots. */
+function kerchiefShape(g: G, color: number, dots: number) {
+  g.fillStyle(color).fillRoundedRect(28, 74, 74, 13, 6).fillTriangle(38, 80, 92, 80, 65, 114);
+  g.fillStyle(dots).fillCircle(54, 88, 3).fillCircle(72, 90, 3).fillCircle(64, 100, 3);
+}
+/** A whole penguin in its resting pose (for the menu card). */
+function wholePenguin(g: G, neck: (g: G) => void) {
+  g.save();
+  g.translateCanvas(10, 0);
+  g.fillStyle(COLORS.penguinDark).fillEllipse(6, 104, 22, 64).fillEllipse(124, 104, 22, 64);
+  penguinBody(g);
+  neck(g);
+  g.restore();
+}
+
 const draws: Record<string, [number, number, (g: G) => void]> = {
   // Boing-Boing — pink round fox (faces right)
   boing: [96, 96, (g) => {
@@ -208,6 +241,17 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillRect(29, 20, 5, 30).fillRect(53, 16, 5, 30);
     g.fillPoints([new Phaser.Math.Vector2(29, 20), new Phaser.Math.Vector2(58, 16), new Phaser.Math.Vector2(58, 24), new Phaser.Math.Vector2(29, 28)], true);
   }],
+  // Penguin parts for Taco's dance game (see penguinBody above).
+  pengBody: [130, 165, (g) => penguinBody(g)],
+  pengFlipper: [28, 76, (g) => {
+    g.fillStyle(COLORS.penguinDark).fillEllipse(14, 38, 26, 74);
+    g.fillStyle(0x546e7a).fillEllipse(10, 34, 8, 44);
+  }],
+  // Drawn white/grey so each penguin can tint its own colour.
+  scarf: [130, 165, (g) => scarfShape(g, 0xffffff, 0xcccccc)],
+  kerchief: [130, 165, (g) => kerchiefShape(g, 0xffffff, 0xbbbbbb)],
+  taco: [150, 165, (g) => wholePenguin(g, (h) => scarfShape(h, COLORS.tacoScarf, 0xff8a80))],
+  peso: [150, 165, (g) => wholePenguin(g, (h) => kerchiefShape(h, COLORS.pesoKerchief, 0xbbdefb))],
   // Snake — green, wiggly (faces left, toward the player)
   snake: [120, 56, (g) => {
     g.fillStyle(COLORS.snakeGreen);
@@ -489,6 +533,9 @@ const BLINKS: Record<string, { skin: number; eyes: [number, number, number][] }>
   sushi: { skin: COLORS.sushiOrange, eyes: [[28, 38, 5], [52, 38, 5]] },
   mani: { skin: COLORS.maniBrown, eyes: [[62, 72, 6], [98, 72, 6]] },
   floyd: { skin: COLORS.floydTeal, eyes: [[128, 46, 6]] },
+  pengBody: { skin: 0xffffff, eyes: [[54, 52, 6], [76, 52, 6]] },
+  taco: { skin: 0xffffff, eyes: [[64, 52, 6], [86, 52, 6]] },
+  peso: { skin: 0xffffff, eyes: [[64, 52, 6], [86, 52, 6]] },
 };
 
 function closedEyes(g: G, skin: number, eyes: [number, number, number][]) {

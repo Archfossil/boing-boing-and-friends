@@ -22,6 +22,10 @@ export const COLORS = {
   floydBelly: 0xffe0b2,
   floydCrest: 0xffa726,
   floydBeak: 0xffcc80,
+  penguinDark: 0x37474f,
+  penguinBeak: 0xffa726,
+  tacoScarf: 0xe53935,
+  pesoKerchief: 0x1e88e5,
   ink: 0x2b1d3a,
 } as const;
 
@@ -39,6 +43,8 @@ export const CAST: Character[] = [
   { key: 'sushi', name: 'Sushi-cat', role: 'hero', description: 'An orange, tube-shaped cat with a cream belly who makes sushi rolls. Loves shrimp!' },
   { key: 'mani', name: 'Mani the Music Moose', role: 'hero', description: 'A cuddly brown moose with soft antlers who loves to play the keyboard.' },
   { key: 'floyd', name: 'Floyd', role: 'hero', description: 'A friendly teal pterodactyl who makes cave paintings.' },
+  { key: 'taco', name: 'Taco', role: 'hero', description: 'A dancing penguin in a red scarf. Strikes a pose for you to copy.' },
+  { key: 'peso', name: 'Peso', role: 'hero', description: "Her own penguin, in a blue neckerchief. Copies Taco's dance moves." },
   { key: 'snake', name: 'Snake', role: 'villain', description: 'Green and wiggly. Goes "hisssss".' },
   { key: 'spider', name: 'Spider', role: 'villain', description: 'Black and leggy. Skitters around.' },
 ];
@@ -98,4 +104,13 @@ export const FLOYD_LINES = {
   numbers: ['Find the numbers!', 'Match the numbers!'],
   done: ['Beautiful!', 'A masterpiece!', 'Cave-tastic!'],
   fly: ['Whoosh!', 'Wheee!'],
+};
+
+/** Things Taco the dancing penguin says (speech bubble only). */
+export const TACO_LINES = {
+  watch: ['Watch me!', 'Look at me!', 'My turn!'],
+  yourTurn: ['Your turn!', 'Copy me!', 'Now Peso!'],
+  right: ['Yes!', 'Groovy!', 'You got it!'],
+  wrong: ['Oops-a-daisy!', 'Like this!', 'Try again!'],
+  party: ['Dance party!', 'Woohoo!', 'Penguin power!'],
 };

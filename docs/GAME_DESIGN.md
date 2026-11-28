@@ -23,7 +23,8 @@ Menu (pick a friend)
  ├── Dumpling's Dive                                    — side-scrolling swim with paths
  ├── Sushi-cat's Sushi Shop                             — catch, then cook (trace dotted lines)
  ├── Mani the Music Moose's Keyboard                    — falling-notes music game
- └── Floyd's Cave Paintings                             — type the word, then paint
+ ├── Floyd's Cave Paintings                             — type the word, then paint
+ └── Taco's Dance Floor                                 — copy the dance (memory game)
 ```
 
 Planned later: a "Friends" sticker book (collect stickers from all games), and the
@@ -176,6 +177,27 @@ To add a word: add a picture there (keep words short and in capitals).
 
 **Ideas:** more words, lowercase letters, first-letter games ("Which one starts with C?"),
 a gallery of saved paintings, Floyd's friends visiting the cave.
+
+## 6. Taco's Dance Floor — copy the dance
+
+A very simple memory game ("Simon says", with penguins). **Taco** (red scarf) dances; her penguin
+**Peso** (blue neckerchief) copies him.
+
+| | |
+|---|---|
+| Control | **Tap a picture button.** Four big buttons along the bottom, each showing Peso in a pose with its own colour and note: **Hooray** (flippers up, pink), **Wings** (flippers out, yellow), **Disco** (one flipper up, blue), **Squat** (green). |
+| Taco's turn | He strikes his poses one at a time; each plays its note, flashes the floor in its colour and lights up its button. |
+| Her turn | Tap the buttons in the same order; Peso does each pose. Dots at the top fill in as she goes. |
+| Rounds | The dance starts with 1 move and grows by one each round, up to 4 (`MAX_STEPS`); after that each round is a fresh 4-move dance. |
+| Wrong move | Peso wobbles ("Oops-a-daisy!"), Taco shows the right move again, and she carries on from the same spot. Nothing is lost. |
+| Stuck | After 6s without a tap, the right button gently pulses. |
+| Dance done | Both penguins dance a little party together; a star on the counter. |
+
+Tunables at the top of `DanceScene.ts`: `START_STEPS`, `MAX_STEPS`, `SHOW_HOLD_MS`, and
+`LIGHT_BUTTONS_WHILE_SHOWING` (turn off to make it a real memory challenge — buttons don't light while Taco dances).
+
+**Ideas:** more moves (spin, flap, waddle), Peso doing a solo dance she makes up herself, a "mirror"
+mode, Boing-Boing and friends joining the dance party.
 
 ---
 
