@@ -9,6 +9,8 @@ import { W, H, addHomeButton, addBlinking, sparkleBurst, SpeechBubble } from '..
 // place them, or flick to toss them. A quick tap makes them do their own little trick.
 // Wherever they land matters: a chair → they sit at the table; the pool → splash, swim;
 // the trampoline → boing boing boing; the table or piano top → they stand on it.
+// A friend she puts down stays where she put them for STAY_MS (about 2 minutes) — just blinking
+// and wiggling — before they go off and play again.
 // Left alone, friends play by themselves and with each other:
 //   Boing-Boing leapfrogs over friends and loves the trampoline; Kitty Cat follows Boing-Boing;
 //   Sushi-cat hands out snacks (to friends at the table first); Mani plays the toy piano;
@@ -31,6 +33,7 @@ const THROW_MAX = 1500; // fastest toss
 const BUMP_SPEED = 380; // a tossed friend going faster than this bumps friends it hits
 const THINK_MIN_MS = 1800; // friends decide what to do next every few seconds
 const THINK_MAX_MS = 4200;
+const STAY_MS = 120000; // a friend she puts somewhere stays there this long (2 min) before wandering off
 const SIT_MS = 9000; // how long a friend stays sitting on a chair (at least)
 const SWIM_MS = 6000; // how long a (non-dolphin) friend stays in the pool
 const TRAMP_VY = 1050; // trampoline bounce speed
@@ -127,6 +130,7 @@ interface Body {
   hover: Point;
   onArrive?: () => void;
   nextThink: number;
+  stayUntil: number; // she put them here: stay put until then
   until: number;
   busyUntil: number;
   tramp: number;
@@ -350,7 +354,7 @@ export class PlayroomScene extends Phaser.Scene {
     const b: Body = {
       key, c, img, base, w: img.width * base, h: height, side, speed, ball, seed: Math.random() * 100,
       x, y, vx: 0, vy: 0, spin: 0, thrown: false, state: 'air', surf: this.floor, gen: 0, face: 1, walkT: 0,
-      hover: { x, y }, nextThink: 0, until: 0, busyUntil: 0, tramp: 0,
+      hover: { x, y }, nextThink: 0, stayUntil: 0, until: 0, busyUntil: 0, tramp: 0,
       hold: { dx: 0, dy: 0, downX: 0, downY: 0, t: 0, trail: [] }, bumpAt: 0, saidAt: 0,
     };
     if (!ball) addBlinking(this, img);
@@ -383,6 +387,7 @@ export class PlayroomScene extends Phaser.Scene {
     b.state = 'air';
     b.vx = b.vy = 0;
     b.thrown = false;
+    if (!b.ball) b.stayUntil = now + STAY_MS; // she chose where they go: they stay there
     const moved = Math.hypot(p.worldX - h.downX, p.worldY - h.downY);
     const tap = moved < TAP_MOVE && now - h.t < TAP_MS;
     if (!tap) {
@@ -409,7 +414,7 @@ export class PlayroomScene extends Phaser.Scene {
     }
     this.snapToSurface(b);
     if (tap) this.tapped(b);
-    if (b.key === 'floyd' && !tap) {
+    if (b.key === 'floyd' && b.thrown) {
       const g = b.gen;
       this.time.delayedCall(450, () => b.gen === g && b.state === 'air' && b.vy > -200 && this.takeOff(b));
     }
@@ -845,7 +850,7 @@ export class PlayroomScene extends Phaser.Scene {
   }
 
   private isFree(b: Body): boolean {
-    return !b.ptr && !b.carriedBy && b.state === 'ground' && b.surf.kind === 'floor';
+    return !b.ptr && !b.carriedBy && b.state === 'ground' && b.surf.kind === 'floor' && this.time.now >= b.stayUntil;
   }
 
   private overPool(x: number): boolean {
@@ -929,6 +934,10 @@ export class PlayroomScene extends Phaser.Scene {
   private think(b: Body): void {
     const now = this.time.now;
     b.nextThink = now + between(THINK_MIN_MS, THINK_MAX_MS);
+    if (now < b.stayUntil) {
+      if (Math.random() < 0.3) this.bop(b, 10); // staying put: just a little wiggle now and then
+      return;
+    }
     if (b.key === 'floyd') return this.floydThink(b);
     if (b.key === 'dumpling') return this.dumplingThink(b);
     if (b.state === 'sit') {
@@ -1248,12 +1257,13 @@ export class PlayroomScene extends Phaser.Scene {
 
   /** Floyd swoops down, picks a friend up and drops them somewhere fun. */
   private floydCarry(b: Body): boolean {
-    const who = this.friends.filter((f) => f !== b && !f.ptr && !f.carriedBy && f.state === 'ground');
+    const now = this.time.now;
+    const who = this.friends.filter((f) => f !== b && !f.ptr && !f.carriedBy && f.state === 'ground' && now >= f.stayUntil);
     if (!who.length) return false;
     const f = pick(who);
     b.flyTo = () => ({ x: f.x, y: f.y - f.h - 8 });
     b.onArrive = () => {
-      if (f.state !== 'ground' || f.ptr || f.carriedBy) return;
+      if (f.state !== 'ground' || f.ptr || f.carriedBy || this.time.now < f.stayUntil) return;
       this.interrupt(f);
       f.state = 'carried';
       f.carriedBy = b;
