@@ -181,6 +181,27 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(0xff8fc8).fillTriangle(16, 36, 36, 16, 56, 36).fillRect(22, 36, 28, 20);
     g.fillStyle(0xffffff).fillRect(32, 44, 8, 12);
   }],
+  // Springy mushroom pad (Boing-Boing): red cap, white spots, sleepy smile.
+  mushroom: [112, 80, (g) => {
+    g.fillStyle(0xfff1d0).fillRoundedRect(36, 36, 40, 42, 12);
+    g.fillStyle(0xff5a5f).fillEllipse(56, 32, 108, 60);
+    g.fillStyle(0xffffff).fillCircle(30, 26, 8).fillCircle(58, 14, 7).fillCircle(84, 28, 9).fillCircle(48, 40, 5);
+    g.fillStyle(COLORS.ink).fillCircle(48, 56, 3).fillCircle(64, 56, 3);
+    g.lineStyle(2, COLORS.ink).beginPath().arc(56, 60, 5, 0.3, Math.PI - 0.3).strokePath();
+  }],
+  puff: [24, 24, (g) => {
+    g.fillStyle(0xffffff).fillCircle(12, 12, 11);
+  }],
+  clouds: [640, 160, (g) => {
+    g.fillStyle(0xffffff, 0.85);
+    g.fillEllipse(80, 60, 120, 44).fillEllipse(120, 46, 90, 50).fillEllipse(150, 64, 90, 36);
+    g.fillEllipse(420, 100, 140, 40).fillEllipse(460, 86, 90, 46);
+  }],
+  bushes: [512, 80, (g) => {
+    g.fillStyle(0x9ccc65);
+    for (const [x, r] of [[40, 34], [90, 44], [150, 30], [300, 40], [350, 30], [440, 46], [500, 30]]) g.fillCircle(x, 80, r);
+    g.fillStyle(0xffffff, 0.25).fillCircle(84, 54, 8).fillCircle(434, 52, 9);
+  }],
   // Mute button: speaker with sound waves (on) / speaker with a cross (off)
   soundOn: [72, 72, (g) => {
     g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);

@@ -132,6 +132,31 @@ export function boing(): void {
   tone('sine', [[0, 220], [0.08, 620], [0.25, 380]], 0.3, 0.3, 'boing', 60);
 }
 
+/** Big springy mushroom launch: a long, wobbly "boiiiing!". */
+export function bigBoing(): void {
+  const ac = ready('bigBoing', 200);
+  if (!ac) return;
+  const t = ac.currentTime;
+  const o = ac.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(160, t);
+  o.frequency.exponentialRampToValueAtTime(700, t + 0.18);
+  o.frequency.exponentialRampToValueAtTime(420, t + 0.6);
+  const wobble = ac.createOscillator();
+  wobble.frequency.value = 14;
+  const depth = ac.createGain();
+  depth.gain.value = 40;
+  wobble.connect(depth).connect(o.frequency);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.3, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+  o.connect(g).connect(ac.destination);
+  o.start(t);
+  wobble.start(t);
+  o.stop(t + 0.65);
+  wobble.stop(t + 0.65);
+}
+
 /** Collected a ring / heart. */
 export function ding(): void {
   tone('triangle', [[0, 880], [0.1, 1320]], 0.35, 0.22, 'ding', 40);
