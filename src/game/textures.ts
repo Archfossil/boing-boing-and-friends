@@ -137,6 +137,13 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(0xaed581);
     for (let i = 0; i < 6; i++) g.fillCircle(22 + Math.cos(i) * 8, 22 + Math.sin(i) * 8, 2);
   }],
+  // Bamboo rolling mat for the roll-making animation.
+  mat: [280, 160, (g) => {
+    g.fillStyle(0xd7b377).fillRoundedRect(0, 0, 280, 160, 14);
+    g.lineStyle(3, 0xb08d57);
+    for (let x = 14; x < 280; x += 14) g.lineBetween(x, 6, x, 154);
+    g.lineStyle(4, 0x8d6e63).lineBetween(0, 50, 280, 50).lineBetween(0, 110, 280, 110);
+  }],
   roll: [64, 64, (g) => {
     g.fillStyle(0x1b5e20).fillCircle(32, 32, 30);
     g.fillStyle(0xffffff).fillCircle(32, 32, 24);
