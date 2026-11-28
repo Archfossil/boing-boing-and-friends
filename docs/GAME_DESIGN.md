@@ -47,6 +47,15 @@ villains showing up as silly cameos everywhere.
 | Holes | Kitty says "Jump!" before each one. Falling in: Kitty catches her and pops her onto the next ground. |
 | Kitty Cat | Runs along Boing-Boing's exact path a moment behind (even round loops). Warns about baddies (and plays their sound), sometimes **shoos** them away, points "This way!" if she stands still for a while. |
 
+**Endless levels.** Levels 1 (Meadow Hills) and 2 (Sunset Valley) are hand-built; from level 3 on,
+each level is generated from building blocks — *hills*, *halfpipe* (boost dip), *rampGap* (ramp
+launch over a hole), *loop*, *highRoute* (mushroom + platforms over rolling ground), *hops*
+(platforms over a hole), *critters* (snake + spider), *fling* (tilted mushroom) — seeded by the level
+number, so each level is always the same and they never run out. 3 blocks at level 3, growing to 5
+(about 15–30 seconds each). Backgrounds cycle: Meadow, Sunset, Forest, Candy Land, Snowy, Desert,
+Autumn, Starry Night. "Level N!" shows at the start; her level is remembered on the device.
+Finishing a level → **trace a word** (see below) → the next level.
+
 **Levels** are data (`LevelSpec`) at the top of `BoingBoingScene.ts`: ground pieces made of points
 (smooth hills between them, or `'lin'` for a straight ramp), platforms, springs, boost pads, loops,
 hearts, snakes and spiders, plus a colour theme. Currently: **Meadow Hills** and **Sunset Valley**.
@@ -73,6 +82,12 @@ collectible acorns that unlock hats, a bubble shield, Kitty riding on Boing-Boin
 | Bonus | **Shrimp** snacks ("Yum, shrimp!"). |
 | Baddies | Green **sea-snakes** (hiss when they appear) bob in open water, never blocking the only way through. Bumping one = blink + nudge, nothing lost. |
 | Missing a ring | Nothing happens. |
+
+**Endless levels.** Levels 1 (Coral Reef) and 2 (Sunken Cave) are hand-built; from level 3 on,
+levels are generated from blocks — *wave* (wavy rings), *split* (rock: rings up top, shrimp below),
+*triple* (three paths), *cave*, *dunes*, *leap* (rings in the air), *snake* — seeded by the level
+number, 3 growing to 5 blocks (about 25–35 seconds). Themes cycle: Tropical, Deep Blue, Kelp Forest,
+Sunset Sea, Arctic, Glow Night. Opening the chest → **trace a word** → the next level.
 
 **Levels** are data (`DiveLevel`) at the top of `DumplingScene.ts`: sand `floor` points, `caves` (rock
 ceilings), `islands` (`[x, top, bottom]` points), ring trails (straight or wavy), shrimp and snakes, plus
@@ -198,6 +213,18 @@ Tunables at the top of `DanceScene.ts`: `START_STEPS`, `MAX_STEPS`, `SHOW_HOLD_M
 
 **Ideas:** more moves (spin, flap, waddle), Peso doing a solo dance she makes up herself, a "mirror"
 mode, Boing-Boing and friends joining the dance party.
+
+## Between levels: Trace the word
+
+After each level of Boing-Boing and Dumpling, a short word (CAT, SUN, MOM, STAR…; the level number
+picks it — list in `src/game/letters.ts`) appears in big letters on the level's colours.
+
+| | |
+|---|---|
+| Control | **Drag a finger along each stroke** of each letter, in order. |
+| Guides | A soft "ghost" of every letter; the current stroke shows dots, a green ring where it starts, an arrow where it ends, and a glowing star to follow. Traced strokes become bright paint (a colour per letter). |
+| Forgiving | Wandering off the line just pauses (it follows the closest point within 75px). Each stroke needs its own finger press. No timer, no voice. Stuck 5s → a ghost star shows the way. |
+| Done | Sparkles, "Great writing!", the friend spins; tap the big ▶ (or wait a moment) for the next level. |
 
 ---
 
