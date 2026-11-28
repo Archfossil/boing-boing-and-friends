@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import { ding, hiss, bonk, swish, splash, yay, pop, blow } from '../audio/sfx';
 import { pick } from '../game/characters';
-import { loadLevel, saveLevel } from '../game/progress';
+import { loadLevel, saveLevel, LEVEL_COUNT } from '../game/progress';
 import { wordForLevel } from '../game/letters';
 import { playMusic } from '../audio/music';
-import { W, H, levelBanner, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, gradientBackground } from '../game/ui';
+import { W, H, levelBanner, textStyle, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, gradientBackground } from '../game/ui';
 
 // Dumpling's Dive: a side-scrolling swim through hand-built seas, with rock islands
 // that split the water into little upper and lower paths (and caves with rock ceilings).
@@ -114,8 +114,7 @@ const SUNKEN_CAVE: DiveLevel = {
 // the level number so each level is always the same. They never run out. Backgrounds cycle
 // through DIVE_THEMES. Her level is remembered on the device (game/progress.ts).
 
-const GEN_MIN_BLOCKS = 3; // building blocks in level 3…
-const GEN_MAX_BLOCKS = 5; // …growing slowly to this many (keeps levels short)
+const GEN_LENGTH = 8700; // generated levels keep adding blocks until they're about as long as levels 1–2
 
 const DIVE_THEMES: DiveTheme[] = [
   CORAL_REEF.theme,
@@ -204,9 +203,8 @@ function generateDive(n: number): DiveLevel {
     },
   };
   const names = Object.keys(blocks);
-  const count = Math.min(GEN_MIN_BLOCKS + Math.floor((n - 3) / 2), GEN_MAX_BLOCKS);
   let last = '';
-  for (let i = 0; i < count; i++) {
+  while (x < GEN_LENGTH) {
     let name = names[Math.floor(r() * names.length)];
     if (name === last) name = names[(names.indexOf(name) + 1) % names.length];
     blocks[name]();
@@ -373,7 +371,7 @@ export class DumplingScene extends Phaser.Scene {
     this.setScore = addCounter(this, 'ring', 0.5);
     this.cameras.main.setScroll(0, 0);
     this.cameras.main.fadeIn(400);
-    levelBanner(this, this.levelNo);
+    levelBanner(this, this.levelNo, LEVEL_COUNT);
     if (this.levelNo === 1) this.time.delayedCall(1800, () => floatText(this, W / 2, H / 2, 'Hold to swim up!', 52));
   }
 
@@ -782,6 +780,15 @@ export class DumplingScene extends Phaser.Scene {
       this.time.delayedCall(i * 150, () => sparkleBurst(this, this.chest.x + Phaser.Math.Between(-80, 80), this.chest.y - Phaser.Math.Between(60, 200), colors[i % colors.length]));
     }
     floatText(this, this.dumpling.x + 200, this.y - 80, 'Treasure!', 56, '#ffd54f');
+    if (this.levelNo === LEVEL_COUNT) {
+      // She finished every level: a bigger party.
+      const t = this.add.text(W / 2, H / 2 - 120, `All ${LEVEL_COUNT} levels!`, textStyle(76, '#fff176')).setOrigin(0.5).setScrollFactor(0).setDepth(1500).setScale(0);
+      this.tweens.add({ targets: t, scale: 1, duration: 500, ease: 'Back.easeOut' });
+      const cam = this.cameras.main;
+      for (let i = 0; i < 16; i++) {
+        this.time.delayedCall(i * 120, () => sparkleBurst(this, cam.scrollX + Phaser.Math.Between(100, W - 100), Phaser.Math.Between(80, H - 200), [0xffd54f, 0xffffff, 0xff8fc8, 0x80deea][i % 4]));
+      }
+    }
     // Then: trace a word, and on to the next level.
     this.time.delayedCall(NEXT_LEVEL_MS, () => {
       saveLevel('dumpling', this.levelNo + 1);

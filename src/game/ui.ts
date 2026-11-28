@@ -125,10 +125,22 @@ export function gradientBackground(scene: Phaser.Scene, top: number, bottom: num
   g.fillRect(0, 0, W, H);
 }
 
-/** A big "Level 3!" banner pinned to the middle of the screen at the start of a level. */
-export function levelBanner(scene: Phaser.Scene, level: number): void {
-  const t = scene.add.text(W / 2, H / 2 - 60, `Level ${level}!`, textStyle(84, '#fff176')).setOrigin(0.5).setScrollFactor(0).setDepth(1500).setScale(0);
-  scene.tweens.add({ targets: t, scale: 1, duration: 450, ease: 'Back.easeOut' });
-  scene.tweens.add({ targets: t, alpha: 0, y: t.y - 40, delay: 1500, duration: 500, onComplete: () => t.destroy() });
+/**
+ * A big "Level 3!" banner pinned to the middle of the screen at the start of a level, with a row
+ * of dots underneath showing how far through all the levels she is (filled = done or now).
+ */
+export function levelBanner(scene: Phaser.Scene, level: number, total?: number): void {
+  const t = scene.add.text(0, 0, `Level ${level}!`, textStyle(84, '#fff176')).setOrigin(0.5);
+  const parts: Phaser.GameObjects.GameObject[] = [t];
+  if (total) {
+    for (let i = 0; i < total; i++) {
+      const x = (i - (total - 1) / 2) * 40;
+      parts.push(scene.add.circle(x, 78, 13, i < level ? 0xfff176 : 0xffffff, i < level ? 1 : 0.35).setStrokeStyle(3, 0x7a2d5a));
+    }
+  }
+  const c = scene.add.container(W / 2, H / 2 - 60, parts).setScrollFactor(0).setDepth(1500).setScale(0);
+  for (const p of parts) (p as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
+  scene.tweens.add({ targets: c, scale: 1, duration: 450, ease: 'Back.easeOut' });
+  scene.tweens.add({ targets: c, alpha: 0, y: c.y - 40, delay: 1700, duration: 500, onComplete: () => c.destroy() });
   sparkleBurst(scene, scene.cameras.main.scrollX + W / 2, scene.cameras.main.scrollY + H / 2 - 60, 0xfff176);
 }

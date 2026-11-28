@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import { boing, bigBoing, ding, hiss, skitter, bonk, yay, pop, zoom, whee } from '../audio/sfx';
 import { KITTY_LINES, pick } from '../game/characters';
-import { loadLevel, saveLevel } from '../game/progress';
+import { loadLevel, saveLevel, LEVEL_COUNT } from '../game/progress';
 import { wordForLevel } from '../game/letters';
 import { playMusic } from '../audio/music';
-import { W, H, levelBanner, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, SpeechBubble, gradientBackground } from '../game/ui';
+import { W, H, levelBanner, textStyle, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, SpeechBubble, gradientBackground } from '../game/ui';
 
 // Boing-Boing's Big Adventure: a speedy, explorable platformer.
 // Hold ◀ / ▶ (left side of the screen) to run, tap the right side to jump (tap again
@@ -158,8 +158,7 @@ const SUNSET: LevelSpec = {
 // seeded by the level number so each level is always the same. They never run out.
 // Backgrounds cycle through THEMES. Her level is remembered on the device (game/progress.ts).
 
-const GEN_MIN_BLOCKS = 3; // building blocks in level 3…
-const GEN_MAX_BLOCKS = 5; // …growing slowly to this many (keeps levels short)
+const GEN_LENGTH = 11800; // generated levels keep adding blocks until they're about as long as levels 1–2
 
 const THEMES: Theme[] = [
   MEADOW.theme,
@@ -302,9 +301,8 @@ function generateLevel(n: number): LevelSpec {
   };
 
   const names = Object.keys(blocks);
-  const count = Math.min(GEN_MIN_BLOCKS + Math.floor((n - 3) / 2), GEN_MAX_BLOCKS);
   let last = '';
-  for (let i = 0; i < count; i++) {
+  while (x < GEN_LENGTH) {
     let name = names[Math.floor(r() * names.length)];
     if (name === last) name = names[(names.indexOf(name) + 1) % names.length]; // no two the same in a row
     blocks[name]();
@@ -514,7 +512,7 @@ export class BoingBoingScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setScroll(this.px - W / 2, this.py - H * 0.55);
 
-    levelBanner(this, this.levelNo);
+    levelBanner(this, this.levelNo, LEVEL_COUNT);
     this.time.delayedCall(1800, () => {
       this.bubble.say(pick(KITTY_LINES.start), 2500);
       if (!this.everPressedRight) this.rightHint = this.pulse(this.btnRight, -1);
@@ -1158,13 +1156,25 @@ export class BoingBoingScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.goal);
     this.tweens.add({ targets: this.goal, y: this.goal.y - 700, angle: 8, duration: 4000, ease: 'Sine.easeIn' });
     floatText(this, this.goal.x, this.goal.y - 380, '♥ ' + this.score, 64, '#ff4f8b');
+    if (this.levelNo === LEVEL_COUNT) this.allLevelsDone();
 
-    // Then: trace a word, and on to the next level.
+    // Then: trace a word, and on to the next level (after the last level, back to level 1).
     this.time.delayedCall(2600, () => {
       saveLevel('boing', this.levelNo + 1);
       this.scene.launch('Trace', { word: wordForLevel(this.levelNo), hero: 'boing', returnTo: 'BoingBoing', top: lv.theme.skyTop, bottom: lv.theme.skyBottom });
       this.scene.pause();
     });
+  }
+
+  /** She finished every level: a bigger party. */
+  private allLevelsDone(): void {
+    const cam = this.cameras.main;
+    const t = this.add.text(W / 2, H / 2 - 120, `All ${LEVEL_COUNT} levels!`, textStyle(76, '#fff176')).setOrigin(0.5).setScrollFactor(0).setDepth(1500).setScale(0);
+    this.tweens.add({ targets: t, scale: 1, duration: 500, ease: 'Back.easeOut' });
+    for (let i = 0; i < 16; i++) {
+      this.time.delayedCall(i * 120, () => sparkleBurst(this, cam.scrollX + Phaser.Math.Between(100, W - 100), cam.scrollY + Phaser.Math.Between(80, H - 200), [0xff8fc8, 0xfff176, 0xa8d8ff, 0x81c784][i % 4]));
+    }
+    this.time.delayedCall(900, () => yay());
   }
 
   // ---------- Kitty, camera, scenery ----------
