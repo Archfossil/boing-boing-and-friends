@@ -239,7 +239,7 @@ anyone up and put them anywhere. The wide card on the menu.
 | | |
 |---|---|
 | Pick up | **Press on a friend** (or the beach ball) and they wriggle in her fingers; drag them anywhere. |
-| Place / toss | Let go to put them down (they drop onto whatever is below), or **flick** to toss them — they tumble, bounce, and bump into friends they hit ("Oopsie!", hearts). |
+| Place / toss | Let go to put them down (they drop onto whatever is below) and they **stay there for about 2 minutes** (`STAY_MS`) before playing again, or **flick** to toss them — they tumble, bounce, and bump into friends they hit ("Oopsie!", hearts). |
 | Tap | A quick tap does their trick: Boing-Boing big-boings and spins, Kitty hops with hearts, Dumpling flips, Sushi-cat throws a snack to the nearest friend, Mani plays a chord, Floyd flies up, Taco & Peso twirl. |
 | Furniture | **Chairs** (drop a friend on one → they sit at the table), **table** and **piano** tops (stand on them), **paddling pool** (splash, swim), **trampoline** (boing ×3, then hop off), **disco mat**. |
 | Tap furniture | Piano: one note of Twinkle Twinkle per tap, keys light up, nearby friends bop. Disco mat: tiles flash, friends on it dance, Taco & Peso come over. Pool: splash (Dumpling leaps). Trampoline: boing (Boing-Boing comes to bounce). Table: a snack pops out for whoever's sitting there. |
