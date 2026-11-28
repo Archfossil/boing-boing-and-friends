@@ -42,6 +42,8 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 - ✅ Mani: picture song-picker (gold stars for finished songs, ♪ button to switch songs)
 - ✅ Floyd's Cave Paintings: picture + word flash cards she types on a scrambled-letter keyboard,
   then free painting and paint-by-numbers on cave-wall paintings
+- ✅ Taco's Dance Floor: copy-the-dance memory game with Taco (red scarf) and Peso (blue neckerchief)
+- Taco: more moves, a make-your-own-dance mode, friends joining the party
 - Floyd: more words, lowercase, first-letter sound games, a gallery of saved paintings
 - Mani: more songs, a "free play" piano with animal sounds, real art for Mani
 - ✅ Dumpling's Dive: hand-built scrolling levels with up/down rock paths and caves, sand coral-blast,

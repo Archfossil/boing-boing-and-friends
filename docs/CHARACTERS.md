@@ -46,6 +46,18 @@ Colors are defined in `src/game/characters.ts` (`COLORS`) — keep this table in
 - **Personality:** gentle and encouraging; flies between his cave paintings. Says "Great spelling!", "Cave-tastic!"
 - **Game:** Floyd's Cave Paintings (type the word, then paint). Lines in `FLOYD_LINES`.
 
+### Taco 🐧 — the dancing penguin
+- **Looks:** round penguin, dark slate back, white belly and face, orange beak and feet, **red scarf** with a striped tail.
+  *(Placeholder look — update to match the real stuffie.)*
+- **Color:** body `#37474f`, beak/feet `#ffa726`, scarf `#e53935`
+- **Personality:** a showman — strikes a pose and says "Watch me!", "Groovy!", "Penguin power!"
+- **Game:** Taco's Dance Floor (he dances first). Lines in `TACO_LINES`.
+
+### Peso 🐧 — her penguin
+- **Looks:** same round penguin, with a **blue neckerchief** (polka-dot bandana).
+- **Color:** neckerchief `#1e88e5`
+- **Game:** Taco's Dance Floor — Peso copies Taco's moves when she taps the pose buttons.
+
 ## Villains (silly, never scary)
 
 ### Snakes 🐍

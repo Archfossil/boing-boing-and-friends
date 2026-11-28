@@ -53,12 +53,13 @@ src/
   game/ui.ts              Shared UI: home button, counter, speech bubble, sparkles, text styles
   scenes/
     BootScene.ts          Loads real art (when it exists) then generates placeholders
-    MenuScene.ts          Pick-a-friend screen
+    MenuScene.ts          Pick-a-friend screen (2 rows of 3 cards)
     BoingBoingScene.ts    Speedy explorable platformer (hills, loops, springs, 2 levels) with Kitty Cat
     DumplingScene.ts      Dumpling's Dive: scrolling seas with rock paths, coral blast, water rings (2 levels)
     SushiCatScene.ts      Catch ingredients, then cook them by tracing dotted lines (stir, chop, roll…)
     MusicMooseScene.ts    Mani the Music Moose: falling notes onto a rainbow keyboard; notes wait for her
     ArtScene.ts           Floyd's Cave Paintings: type words on a little keyboard (early reading), then paint
+    DanceScene.ts         Taco's Dance Floor: copy Taco's dance moves with Peso (memory game)
 docs/                     Design docs — read GAME_DESIGN.md and CHARACTERS.md before gameplay work
 public/                   Static files (manifest, icon, future assets/)
 ```
@@ -66,7 +67,7 @@ public/                   Static files (manifest, icon, future assets/)
 ## Conventions
 
 - **Art swap contract:** placeholder textures are generated under fixed keys
-  (`boing`, `kitty`, `dumpling`, `sushi`, `mani`, `floyd`, `snake`, `spider`, `shrimp`, `ring`, …).
+  (`boing`, `kitty`, `dumpling`, `sushi`, `mani`, `floyd`, `taco`, `peso`, `snake`, `spider`, `shrimp`, `ring`, …).
   To add real art, load an image with the same key in `BootScene.preload()`; `makeTextures`
   skips keys that already exist. Don't rename keys without updating every scene.
 - **Sound contract:** call the named functions in `audio/sfx.ts` (`hiss()`, `skitter()`, …).

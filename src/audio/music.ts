@@ -11,7 +11,7 @@ const MUSIC_VOLUME = 0.07; // overall music loudness (sound effects are ~0.2–0
 const LOOKAHEAD_S = 0.25; // how far ahead notes are scheduled
 const TICK_MS = 80;
 
-export type Theme = 'menu' | 'boing' | 'dumpling' | 'sushi' | 'art';
+export type Theme = 'menu' | 'boing' | 'dumpling' | 'sushi' | 'art' | 'dance';
 
 interface Tune {
   bpm: number;
@@ -61,6 +61,16 @@ const TUNES: Record<Theme, Tune> = {
       69, 72, 74, _, 76, 79, 76, 74, 72, _, 74, _, 69, _, _, _,
     ],
     bass: [45, 52, 45, 52, 48, 55, 43, 50, 45, 52, 45, 52, 48, 50, 45, 45],
+  },
+  // Bouncy disco groove for Taco's dance floor (kept simple so the pose notes stand out).
+  dance: {
+    bpm: 112,
+    melodyWave: 'triangle',
+    melody: [
+      _, _, 67, _, _, _, 67, _,   _, _, 69, _, 67, _, _, _,
+      _, _, 65, _, _, _, 65, _,   _, _, 64, _, 62, _, _, _,
+    ],
+    bass: [48, 48, 55, 48, 53, 53, 57, 53, 50, 50, 57, 50, 55, 55, 47, 55],
   },
   // Calm and echoey, for painting in Floyd's cave.
   art: {
