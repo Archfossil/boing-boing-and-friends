@@ -2,7 +2,7 @@
 // - Pages: network first (so updates arrive), falling back to the cache when offline.
 // - Everything else (JS, icons, future art/audio): served from cache, refreshed in the background.
 // Bump VERSION to throw away old caches.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = `boing-${VERSION}`;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 

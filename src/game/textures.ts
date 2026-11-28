@@ -249,6 +249,27 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(0xff7043).fillCircle(42, 38, 5);
   }],
 
+  // Sushi-cat's cooking tools. Knife: blade pointing down (origin bottom-centre = the tip).
+  knife: [40, 150, (g) => {
+    g.fillStyle(0x8d6e63).fillRoundedRect(10, 0, 20, 52, 8);
+    g.fillStyle(0x6d4c41).fillCircle(20, 14, 3).fillCircle(20, 36, 3);
+    g.fillStyle(0xcfd8dc).fillRect(8, 50, 24, 8);
+    g.fillStyle(0xeceff1);
+    g.beginPath().moveTo(8, 58).lineTo(32, 58).lineTo(32, 128).lineTo(20, 150).lineTo(8, 140).closePath().fillPath();
+    g.fillStyle(0xffffff, 0.8).fillRect(12, 62, 5, 70);
+  }],
+  // Wooden rice paddle / spoon (origin near the bowl end).
+  spoon: [44, 150, (g) => {
+    g.fillStyle(0xd7a86e).fillRoundedRect(16, 0, 12, 100, 6);
+    g.fillEllipse(22, 120, 40, 56);
+    g.fillStyle(0xe8c495).fillEllipse(18, 114, 16, 30);
+  }],
+  // A rolled-up sushi log, before slicing.
+  sushiLog: [240, 70, (g) => {
+    g.fillStyle(0x1b5e20).fillRoundedRect(0, 0, 240, 70, 32);
+    g.fillStyle(0x2e7d32).fillRoundedRect(12, 8, 216, 14, 7);
+    g.fillStyle(0x0d3d12, 0.5).fillRoundedRect(12, 52, 216, 8, 4);
+  }],
   ring: [100, 100, (g) => {
     g.lineStyle(12, 0xffd54f).strokeCircle(50, 50, 42);
     g.lineStyle(4, 0xfff59d).strokeCircle(50, 50, 46);

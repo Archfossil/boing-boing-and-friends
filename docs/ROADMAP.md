@@ -44,6 +44,8 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 - ✅ Dumpling's Dive: hand-built scrolling levels with up/down rock paths and caves, sand coral-blast,
   water ring after flips, treasure chest at the end. Two levels: Coral Reef, Sunken Cave
 - Dumpling: friendly fish schools, more levels, "ring rainbow" bonus
+- ✅ Sushi-cat cooking phase: after catching, trace dotted lines to stir, chop, spread, roll and cut
+  (rolls) or stir, chop, shape and top (nigiri)
 - Sushi-cat: customers (Boing-Boing, Kitty, Dumpling) order rolls; "Shrimp Party" bonus where it rains shrimp
 - Matter.js experiment for Sushi-cat: ingredients pile and wobble in a bowl
 - Kitty Cat mini-game? (e.g. a gentle "help Kitty find Boing-Boing" hide & seek)

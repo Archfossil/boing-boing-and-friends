@@ -289,3 +289,22 @@ export function blow(): void {
   src.start(t);
   src.stop(t + 0.35);
 }
+
+/** Sushi-cat's knife: a soft wooden "chok!". */
+export function chop(): void {
+  const ac = ready('chop', 80);
+  if (!ac) return;
+  const t = ac.currentTime;
+  const src = ac.createBufferSource();
+  src.buffer = noise(ac, 0.12);
+  const lp = ac.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 1800;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.35, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+  src.connect(lp).connect(g).connect(ac.destination);
+  src.start(t);
+  src.stop(t + 0.12);
+  tone('sine', [[0, 180], [0.08, 70]], 0.12, 0.25, 'chopThump');
+}

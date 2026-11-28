@@ -21,7 +21,7 @@ Everything bounces, wobbles and sparkles. Nothing punishes her.
 Menu (pick a friend)
  ├── Boing-Boing's Big Adventure     (with Kitty Cat)  — speedy explorable platformer
  ├── Dumpling's Dive                                    — side-scrolling swim with paths
- ├── Sushi-cat's Sushi Shop                             — catch & cook
+ ├── Sushi-cat's Sushi Shop                             — catch, then cook (trace dotted lines)
  └── Mani the Music Moose's Keyboard                    — falling-notes music game
 ```
 
@@ -80,21 +80,48 @@ water at every x, and keep rings/shrimp before `goalX - 480` (the sea stops ther
 **Ideas:** friendly fish schools, more levels (kelp forest, glowing night sea), corals that bop
 sea-snakes away, a "ring rainbow" bonus row.
 
-## 3. Sushi-cat's Sushi Shop — catch & cook
+## 3. Sushi-cat's Sushi Shop — catch, then cook
+
+Two phases per meal.
+
+**1. Catch**
 
 | | |
 |---|---|
 | Control | **Slide finger = move Sushi-cat** left/right along the counter. |
-| Goal | The recipe card shows 3 ingredients. Catch them on her head to fill the card → a sushi roll spins up + jingle. |
+| Goal | The recipe card shows 3 ingredients. Catch them on her head to fill the card. |
 | Ingredients | rice, nori, **shrimp**, salmon, avocado, cucumber. They tumble with bouncy physics. |
 | Shrimp | Her favorite — shrimp recipes are weighted ~3–4× more likely, and catching shrimp gets its own "Shrimp!" pop. |
 | Wrong ingredient | Bounces off her head (fun, no penalty). |
 | Baddies | **Spiders** drop down sometimes (skitter). Touching one = "Dizzy!" for 1 second. |
 | Fairness | 65% of drops are something the recipe still needs. |
 
-**Ideas:** a conveyor belt showing all rolls made today, customers (Boing-Boing, Kitty Cat, Dumpling)
-who come to eat the rolls, a "Shrimp Party" bonus round where it rains shrimp, Matter.js stacking
-where ingredients pile into a bowl.
+**2. Cook** (Cooking Mama–style): the kitchen clears, a cutting board appears, and each step is a
+**dotted line to trace with a finger** — a glowing star leads the way and the food changes *as she
+drags*:
+
+| Step | Line | What happens |
+|---|---|---|
+| Stir! | circle in the pot | water turns into fluffy rice, bubbles pop |
+| Chop! | 2 lines down each filling (knife) | *chok!* — the food really splits into pieces |
+| Spread! | zigzag across the nori (paddle) | the rice spreads along with her finger |
+| Roll! | swipe up the mat | the mat rolls up into a log as she goes |
+| Cut! | 3 lines down the log | it pops into 4 sushi slices |
+| Shape! *(nigiri)* | circle round a rice ball | it pats into an oval, then two rice beds |
+| On top! *(nigiri)* | line from the fish to the rice | both fish slices slide onto the rice |
+
+**Rolls** (Shrimp Roll, Shrimp & Avocado, Salmon, Cucumber, Rainbow): Stir → Chop → Spread → Roll → Cut.
+**Nigiri** (Shrimp Nigiri, Salmon Nigiri): Stir → Chop → Shape → On top.
+
+**No failing:** wandering off the line just pauses (it follows the closest point within 90px, a bit
+ahead of her progress); no timer; each line needs its own finger press; after 5s without progress a
+ghost star zooms along to show the way ("Follow the star!"). Tunables at the top of `SushiCatScene.ts`.
+
+The finished meal is shown off with its name, one piece goes on the **plate** (8 pieces → "Yum yum!"),
+and it's back to catching with a new recipe.
+
+**Ideas:** customers (Boing-Boing, Kitty Cat, Dumpling) who come to eat, a "Shrimp Party" bonus round
+where it rains shrimp, frying tempura, decorating the plate.
 
 ## 4. Mani the Music Moose — falling-notes keyboard
 
@@ -130,6 +157,7 @@ All sounds are synthesized (see `src/audio/sfx.ts`) so the game ships with zero 
 | `bonk()` | Bumped a baddie | Gentle. |
 | `yay()` | Milestone, roll made | Little arpeggio. |
 | `swish()` | Swim stroke | |
+| `chop()` | Sushi-cat's knife | Wooden "chok!". |
 | `blow()` | Dumpling blows a coral / water ring | Airy "puhh". |
 | `note(midi)` | Mani's keyboard | Soft bell-ish piano, real pitches. |
 | `zoom()` | Boost pad | Rising buzz. |

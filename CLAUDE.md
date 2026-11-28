@@ -55,7 +55,7 @@ src/
     MenuScene.ts          Pick-a-friend screen
     BoingBoingScene.ts    Speedy explorable platformer (hills, loops, springs, 2 levels) with Kitty Cat
     DumplingScene.ts      Dumpling's Dive: scrolling seas with rock paths, coral blast, water rings (2 levels)
-    SushiCatScene.ts      Catch falling ingredients to make sushi rolls (shrimp-heavy!)
+    SushiCatScene.ts      Catch ingredients, then cook them by tracing dotted lines (stir, chop, roll…)
     MusicMooseScene.ts    Mani the Music Moose: falling notes onto a rainbow keyboard; notes wait for her
 docs/                     Design docs — read GAME_DESIGN.md and CHARACTERS.md before gameplay work
 public/                   Static files (manifest, icon, future assets/)
