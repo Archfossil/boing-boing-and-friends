@@ -55,7 +55,7 @@ src/
   game/progress.ts        Remembers each game's level on the device (localStorage)
   scenes/
     BootScene.ts          Loads real art (when it exists) then generates placeholders
-    MenuScene.ts          Pick-a-friend screen (2 rows of 3 cards)
+    MenuScene.ts          Pick-a-friend screen (4 cards, then 2 cards + a wide Playroom card)
     BoingBoingScene.ts    Speedy explorable platformer (hills, loops, springs, 2 levels) with Kitty Cat
     DumplingScene.ts      Dumpling's Dive: scrolling seas with rock paths, coral blast, water rings (2 levels)
     SushiCatScene.ts      Catch ingredients, then cook by tracing dotted lines (sushi, pizza, fries, mac & cheese)
@@ -63,6 +63,7 @@ src/
     ArtScene.ts           Floyd's Cave Paintings: paint, then type the word for it on a little keyboard
     DanceScene.ts         Taco's Dance Floor: copy Taco's dance moves with Peso (memory game)
     TraceScene.ts         "Trace the word" between levels (shared by Boing-Boing and Dumpling)
+    PlayroomScene.ts      The Playroom: everyone together; pick up / toss friends, furniture to land on, idle play
 docs/                     Design docs — read GAME_DESIGN.md and CHARACTERS.md before gameplay work
 public/                   Static files (manifest, icon, future assets/)
 ```
@@ -106,6 +107,11 @@ public/                   Static files (manifest, icon, future assets/)
   child's own scroll factor, so `container.setScrollFactor(0)` alone makes the buttons inside
   untappable once the camera scrolls. Use `pinAll()` (ArtScene) or set it on every child.
 - Mani's scene calls `stopMusic()` instead of `playMusic()` — her keyboard playing is the music there.
+- **Playroom picking:** Phaser can't sort taps between children of *different containers* (it picked
+  whoever, not the front one), so the Playroom does its own: one scene-level `pointerdown` → `press()`
+  picks the friend whose middle is nearest the finger, else a furniture `zone`. Each friend is a
+  `Body` (feet position + velocity + `state`); `gen` is bumped on every interrupt so stale
+  `delayedCall`s can tell they're out of date. Room layout and tunables are consts at the top.
 
 ## Automated playtests
 

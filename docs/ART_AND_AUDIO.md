@@ -36,6 +36,8 @@ All sprites are currently drawn in code in `src/game/textures.ts`. To use real a
 | `mushroom`, `boostPad`, `tree`, `goal` | 112×80, 100×30, 160×220, 200×340 (bottom-centre origin) | BoingBoing level pieces |
 | `btnLeft`, `btnRight`, `btnJump`, `replay` | 150×150, 160×160 | BoingBoing on-screen controls |
 | `noteGem` | 72×72 (white — tinted per lane) | MusicMoose falling notes, counter icon |
+| `playTable`, `playChair`, `toyPiano`, `poolBack`, `poolFront`, `trampoline` | 190×95, 80×110, 190×110, 250×50, 250×74, 170×70 (bottom-centre origin; keep the seat/top heights) | Playroom furniture |
+| `toyBall`, `cookie`, `pizzaSlice` | 64×64, 48×48, 52×52 | Playroom ball and snacks |
 | `songBun`, `songLamb`, `songStar`, `songBell`, `songSun`, `songSleepy`, `songMoon`, `songRowboat`, `songBridge`, `songCow`, `songSunrise`, `songViolin`, `songsBtn` | 120×120, 72×72 | MusicMoose song cards and ♪ button |
 
 ### Making art from the real stuffed animals (fun parent project)

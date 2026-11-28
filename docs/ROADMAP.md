@@ -50,6 +50,10 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 - ✅ Music: 8 keys and 12 songs (incl. Brahms, Grieg, Bach, Beethoven)
 - ✅ Paint: paint first, spell what you painted afterwards
 - ✅ Dance: move strip to match, Freestyle! after 4-move dances
+- ✅ The Playroom: all the friends together; pick up, place and toss them; table & chairs, toy piano,
+  paddling pool, trampoline, disco mat and beach ball; friends play on their own (leapfrog, snacks,
+  piano, carrying, dancing, swimming)
+- Playroom: more toys (stacking blocks, a slide), bedtime mode, the baddies as silly guests
 - Levels: more building blocks and themes; lowercase tracing later
 - Floyd: more words, lowercase, first-letter sound games, a gallery of saved paintings
 - Mani: more songs, a "free play" piano with animal sounds, real art for Mani

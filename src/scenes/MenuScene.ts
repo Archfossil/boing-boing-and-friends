@@ -18,10 +18,18 @@ interface Choice {
 }
 
 const REACT_MS = 650; // how long the reaction plays before the game starts
-const CARD_W = 360;
-const CARD_H = 230;
-/** Two rows of three cards. */
-const cardPos = (i: number): [number, number] => [W * (0.2 + 0.3 * (i % 3)), i < 3 ? 335 : 590];
+const CARD_W = 280;
+const CARD_H = 210;
+const ROW_Y = [300, 540];
+/** Four cards on top, two below — next to the wide Playroom card. */
+const cardPos = (i: number): [number, number] => [W * (0.125 + 0.25 * (i % 4)), ROW_Y[i < 4 ? 0 : 1]];
+const ART_SCALE = 0.85; // friends are drawn a bit smaller than their scale below, to fit the cards
+// The Playroom card: a crowd of friends (key, x, y, scale).
+const PLAYROOM_W = W * 0.5 - 40;
+const PLAYROOM_CROWD: [string, number, number, number][] = [
+  ['boing', -235, 20, 0.85], ['kitty', -165, 38, 0.75], ['sushi', -100, 12, 0.75],
+  ['taco', -30, 22, 0.5], ['floyd', 50, -30, 0.55], ['toyBall', 65, 55, 0.6],
+];
 
 export class MenuScene extends Phaser.Scene {
   private leaving = false;
@@ -33,8 +41,8 @@ export class MenuScene extends Phaser.Scene {
   create(): void {
     this.leaving = false;
     gradientBackground(this, 0xffe4f1, 0xd6ecff);
-    this.add.text(W / 2, 90, 'Boing-Boing & Friends', textStyle(72)).setOrigin(0.5);
-    this.add.text(W / 2, 160, 'Tap a friend to play!', textStyle(32, '#7a2d5a', '#ffffff')).setOrigin(0.5);
+    this.add.text(W / 2, 72, 'Boing-Boing & Friends', textStyle(64)).setOrigin(0.5);
+    this.add.text(W / 2, 140, 'Tap a friend to play!', textStyle(30, '#7a2d5a', '#ffffff')).setOrigin(0.5);
     addMuteButton(this);
     playMusic('menu');
     // Browsers only allow sound after a tap: any first tap on the menu turns it on.
@@ -84,7 +92,7 @@ export class MenuScene extends Phaser.Scene {
         },
       },
       {
-        scene: 'Dance', sprite: 'taco', extra: 'peso', extraAt: [-128, 46, 0.62], label: 'Dance!', heroScale: 0.85,
+        scene: 'Dance', sprite: 'taco', extra: 'peso', extraAt: [-105, 40, 0.53], label: 'Dance!', heroScale: 0.85,
         sfx: () => [60, 64, 67, 72].forEach((m, i) => setTimeout(() => note(m, 0.4), i * 80)),
         // Taco throws his flippers up and spins; Peso hops along.
         react: (s, hero, peso) => {
@@ -102,17 +110,17 @@ export class MenuScene extends Phaser.Scene {
       bg.fillStyle(0xffffff, 0.85).fillRoundedRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 36);
       bg.lineStyle(6, 0xff8fc8).strokeRoundedRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 36);
       // Friend on the left half, the word on the right half.
-      const heroX = c.extra ? -50 : -85;
-      const hero = this.add.image(heroX, 0, c.sprite).setScale(c.heroScale ?? 1.3);
+      const heroX = c.extra ? -40 : -65;
+      const hero = this.add.image(heroX, 0, c.sprite).setScale((c.heroScale ?? 1.3) * ART_SCALE);
       card.add([bg, hero]);
       let extra: Img | undefined;
       if (c.extra) {
-        const [ex, ey, es] = c.extraAt ?? [-138, 46, 0.8];
+        const [ex, ey, es] = c.extraAt ?? [-110, 40, 0.7];
         extra = this.add.image(ex, ey, c.extra).setScale(es);
         card.add(extra);
         addBlinking(this, extra);
       }
-      card.add(this.add.text(100, 0, c.label, textStyle(40)).setOrigin(0.5));
+      card.add(this.add.text(75, 0, c.label, textStyle(32)).setOrigin(0.5));
       addBlinking(this, hero);
 
       const idle = this.tweens.add({ targets: hero, y: hero.y - 16, duration: 700 + Math.random() * 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -130,6 +138,41 @@ export class MenuScene extends Phaser.Scene {
         c.react(this, hero, extra);
         this.time.delayedCall(REACT_MS, () => this.scene.start(c.scene));
       });
+    });
+
+    this.playroomCard();
+  }
+
+  /** A wide card with lots of friends together: the Playroom. */
+  private playroomCard(): void {
+    const [cx, cy] = [W * 0.75, ROW_Y[1]];
+    const card = this.add.container(cx, cy);
+    const bg = this.add.graphics();
+    bg.fillStyle(0xfff8e1, 0.92).fillRoundedRect(-PLAYROOM_W / 2, -CARD_H / 2, PLAYROOM_W, CARD_H, 36);
+    bg.lineStyle(6, 0xffb74d).strokeRoundedRect(-PLAYROOM_W / 2, -CARD_H / 2, PLAYROOM_W, CARD_H, 36);
+    card.add(bg);
+    const crowd = PLAYROOM_CROWD.map(([key, x, y, s], i) => {
+      const img = this.add.image(x, y, key).setScale(s);
+      card.add(img);
+      if (key !== 'toyBall') addBlinking(this, img);
+      this.tweens.add({ targets: img, y: y - 10, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      return img;
+    });
+    card.add(this.add.text(185, 0, 'Playroom!', textStyle(34)).setOrigin(0.5));
+    card.setSize(PLAYROOM_W, CARD_H).setInteractive({ useHandCursor: true });
+    card.on('pointerdown', () => {
+      if (this.leaving) return;
+      this.leaving = true;
+      unlockAudio();
+      boing();
+      sparkleBurst(this, cx - 80, cy - 30, 0xffb74d);
+      this.tweens.add({ targets: card, scale: 1.04, duration: 120, yoyo: true });
+      // Everyone jumps for joy, one after another.
+      crowd.forEach((img, i) => {
+        this.tweens.killTweensOf(img);
+        this.tweens.add({ targets: img, y: img.y - 50, duration: 180, delay: i * 70, yoyo: true, ease: 'Quad.easeOut' });
+      });
+      this.time.delayedCall(REACT_MS, () => this.scene.start('Playroom'));
     });
   }
 }
