@@ -21,25 +21,36 @@ const HINT_AFTER_MS = 3500; // a note waiting this long → Mani points at the k
 const PLAYBACK_BEAT_MS = 420; // tempo when Mani plays the finished song back
 const BACK_TO_PICKER_MS = 1500; // pause after the playback before the song cards come back
 
-// Six rainbow keys. Colours do the work — she doesn't need to read the letters.
+// Eight rainbow keys, middle C up to the next C. Colours do the work — she doesn't need to
+// read the letters. `tok` is how the key is written in a song ('c' = the high C).
 const LANES = [
-  { name: 'C', midi: 60, color: 0xff6b6b },
-  { name: 'D', midi: 62, color: 0xffa94d },
-  { name: 'E', midi: 64, color: 0xffd43b },
-  { name: 'F', midi: 65, color: 0x69db7c },
-  { name: 'G', midi: 67, color: 0x4dabf7 },
-  { name: 'A', midi: 69, color: 0xb197fc },
+  { name: 'C', tok: 'C', midi: 60, color: 0xff6b6b },
+  { name: 'D', tok: 'D', midi: 62, color: 0xffa94d },
+  { name: 'E', tok: 'E', midi: 64, color: 0xffd43b },
+  { name: 'F', tok: 'F', midi: 65, color: 0x69db7c },
+  { name: 'G', tok: 'G', midi: 67, color: 0x4dabf7 },
+  { name: 'A', tok: 'A', midi: 69, color: 0xb197fc },
+  { name: 'B', tok: 'B', midi: 71, color: 0xf783ac },
+  { name: 'C', tok: 'c', midi: 72, color: 0x20c997 },
 ];
-const KEYBOARD = 'asdfgh'; // computer keys for the six lanes (1–6 work too)
+const KEYBOARD = 'asdfghjk'; // computer keys for the eight lanes (1–8 work too)
 
-// Songs: note names (C D E F G A) with an optional length in beats (default 1), e.g. "G2", "C.5".
-// All public-domain tunes that fit on six keys. `icon` is the picture on the song card.
+// Songs: notes C D E F G A B c (c = high C) with an optional length in beats (default 1),
+// e.g. "G2", "C.5". All public domain (folk songs, nursery rhymes and classical pieces,
+// arranged to fit eight keys). `icon` is the picture on the song card. Up to 12 fit the picker.
 const SONGS = [
   { title: 'Hot Cross Buns', icon: 'songBun', color: 0xe0a060, notes: 'E D C2 E D C2 C.5 C.5 C.5 C.5 D.5 D.5 D.5 D.5 E D C2' },
   { title: 'Mary Had a Little Lamb', icon: 'songLamb', color: 0xb197fc, notes: 'E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C2' },
   { title: 'Twinkle Twinkle Little Star', icon: 'songStar', color: 0xffc107, notes: 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2' },
-  { title: 'Frère Jacques', icon: 'songBell', color: 0xff8fc8, notes: 'C D E C C D E C E F G2 E F G2 G.5 A.5 G.5 F.5 E C G.5 A.5 G.5 F.5 E C' },
-  { title: 'Ode to Joy', icon: 'songSun', color: 0xffa726, notes: 'E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2' },
+  { title: 'Frère Jacques', icon: 'songSleepy', color: 0xff8fc8, notes: 'C D E C C D E C E F G2 E F G2 G.5 A.5 G.5 F.5 E C G.5 A.5 G.5 F.5 E C' },
+  { title: 'London Bridge', icon: 'songBridge', color: 0x90a4ae, notes: 'G1.5 A.5 G F E F G2 D E F2 E F G2 G1.5 A.5 G F E F G2 D2 G2 E C2' },
+  { title: 'Old MacDonald', icon: 'songCow', color: 0x8d6e63, notes: 'G G G D E E D2 B B A A G3 D G G G D E E D2 B B A A G3' },
+  { title: 'Row Row Row Your Boat', icon: 'songRowboat', color: 0x4fc3f7, notes: 'C1.5 C1.5 C D.5 E1.5 E D.5 E F.5 G3 c.5 c.5 c.5 G.5 G.5 G.5 E.5 E.5 E.5 C.5 C.5 C.5 G F.5 E D.5 C3' },
+  { title: 'Jingle Bells', icon: 'songBell', color: 0xe53935, notes: 'E E E2 E E E2 E G C1.5 D.5 E4 F F F1.5 F.5 F E E E.5 E.5 E D D E D2 G2 E E E2 E E E2 E G C1.5 D.5 E4 F F F1.5 F.5 F E E E.5 E.5 G G F D C4' },
+  { title: 'Ode to Joy (Beethoven)', icon: 'songSun', color: 0xffa726, notes: 'E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2' },
+  { title: "Lullaby (Brahms)", icon: 'songMoon', color: 0x7e57c2, notes: 'E.5 E.5 G2 E.5 E.5 G2 E.5 G.5 c1.5 B.5 A A G D.5 E.5 F D D.5 E.5 F2 D.5 F.5 B.5 A.5 G B c2' },
+  { title: 'Morning Mood (Grieg)', icon: 'songSunrise', color: 0x66bb6a, notes: 'G E D C D E G E D C D E D E G E G A E A G E D C2' },
+  { title: 'Minuet in G (Bach)', icon: 'songViolin', color: 0xa1572b, notes: 'G C.5 D.5 E.5 F.5 G C C A F.5 G.5 A.5 B.5 c C C F G.5 F.5 E.5 D.5 E F.5 E.5 D.5 C.5 D.5 E.5 D.5 C.5 D C2' },
 ];
 // Remembered while the game is open: finished songs get a gold star, and the next one is suggested.
 let lastSong = -1;
@@ -62,8 +73,8 @@ function parseSong(notes: string): Note[] {
     .trim()
     .split(/\s+/)
     .map((tok) => {
-      const m = /^([A-G])([\d.]*)$/.exec(tok);
-      const lane = m ? LANES.findIndex((l) => l.name === m[1]) : -1;
+      const m = /^([A-Gc])([\d.]*)$/.exec(tok);
+      const lane = m ? LANES.findIndex((l) => l.tok === m[1]) : -1;
       if (!m || lane < 0) throw new Error(`Bad note "${tok}" in a Mani song`);
       return { lane, beats: m[2] ? parseFloat(m[2]) : 1 };
     });
@@ -143,7 +154,7 @@ export class MusicMooseScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
       if (e.repeat) return;
       let i = KEYBOARD.indexOf(e.key.toLowerCase());
-      if (i < 0) i = '123456'.indexOf(e.key);
+      if (i < 0) i = '12345678'.indexOf(e.key);
       if (i >= 0) this.play(i);
     });
 
@@ -202,21 +213,21 @@ export class MusicMooseScene extends Phaser.Scene {
     c.add(panel);
 
     const suggested = (lastSong + 1) % SONGS.length;
+    // A 4×3 grid of song cards.
     const mid = LEFT + (W - LEFT - 20) / 2;
-    const spots = [[mid - 315, 235], [mid, 235], [mid + 315, 235], [mid - 158, 535], [mid + 158, 535]];
     SONGS.forEach((song, i) => {
-      const [x, y] = spots[i];
+      const [x, y] = [mid + ((i % 4) - 1.5) * 245, 205 + Math.floor(i / 4) * 200];
       const card = this.add.container(x, y);
       const bg = this.add.graphics();
-      bg.fillStyle(0xffffff, 0.95).fillRoundedRect(-140, -125, 280, 250, 30);
-      bg.lineStyle(7, song.color).strokeRoundedRect(-140, -125, 280, 250, 30);
-      const icon = this.add.image(0, -28, song.icon).setScale(1.3);
+      bg.fillStyle(0xffffff, 0.95).fillRoundedRect(-115, -90, 230, 180, 26);
+      bg.lineStyle(6, song.color).strokeRoundedRect(-115, -90, 230, 180, 26);
+      const icon = this.add.image(0, -22, song.icon).setScale(0.95);
       const label = this.add
-        .text(0, 88, song.title, { fontFamily: FONT, fontSize: '24px', color: '#5a3d6e', align: 'center', wordWrap: { width: 250 } })
+        .text(0, 62, song.title, { fontFamily: FONT, fontSize: '19px', color: '#5a3d6e', align: 'center', wordWrap: { width: 210 } })
         .setOrigin(0.5);
       card.add([bg, icon, label]);
-      if (finishedSongs.has(i)) card.add(this.add.image(108, -96, 'songStar').setScale(0.42));
-      card.setSize(280, 250).setInteractive({ useHandCursor: true });
+      if (finishedSongs.has(i)) card.add(this.add.image(90, -66, 'songStar').setScale(0.34));
+      card.setSize(230, 180).setInteractive({ useHandCursor: true });
       card.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => {
         e.stopPropagation();
         this.pickSong(i, card);
@@ -224,7 +235,7 @@ export class MusicMooseScene extends Phaser.Scene {
       c.add(card);
       card.setScale(0);
       this.tweens.add({ targets: card, scale: 1, duration: 350, delay: 60 * i, ease: 'Back.easeOut' });
-      this.tweens.add({ targets: icon, y: -36, duration: 600 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.tweens.add({ targets: icon, y: -30, duration: 600 + (i % 6) * 70, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       if (i === suggested) {
         this.tweens.add({ targets: card, scale: { from: 1, to: 1.06 }, duration: 500, delay: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       }

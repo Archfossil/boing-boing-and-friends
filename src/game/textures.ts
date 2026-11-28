@@ -233,6 +233,72 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.lineStyle(4, COLORS.ink).beginPath().arc(60, 62, 14, 0.3, Math.PI - 0.3).strokePath();
     cheeks(g, 40, 80, 68);
   }],
+  // More song pictures.
+  songSleepy: [120, 120, (g) => { // Frère Jacques ("Are you sleeping?")
+    g.fillStyle(0xffe0b2).fillCircle(56, 66, 44);
+    g.lineStyle(4, COLORS.ink).beginPath().arc(40, 62, 9, 0.2, Math.PI - 0.2).strokePath();
+    g.beginPath().arc(72, 62, 9, 0.2, Math.PI - 0.2).strokePath();
+    g.fillStyle(COLORS.ink).fillCircle(56, 88, 6);
+    cheeks(g, 32, 80, 78);
+    g.lineStyle(5, 0x7e57c2);
+    g.lineBetween(84, 10, 104, 10).lineBetween(104, 10, 84, 30).lineBetween(84, 30, 104, 30);
+    g.lineStyle(4, 0x7e57c2).lineBetween(98, 38, 112, 38).lineBetween(112, 38, 98, 52).lineBetween(98, 52, 112, 52);
+  }],
+  songMoon: [120, 120, (g) => { // Brahms' Lullaby
+    g.fillStyle(0xffd54f).fillCircle(58, 62, 46);
+    g.fillStyle(0xffffff).fillCircle(84, 46, 40); // carve the crescent (card is white)
+    g.lineStyle(4, COLORS.ink).beginPath().arc(34, 64, 8, 0.2, Math.PI - 0.2).strokePath();
+    g.fillStyle(0xff8fc8, 0.5).fillEllipse(34, 82, 14, 8);
+    g.fillStyle(0xffd54f);
+    for (const [x, y, r] of [[96, 92, 6], [106, 64, 4], [80, 104, 4]]) g.fillCircle(x, y, r);
+  }],
+  songRowboat: [120, 120, (g) => { // Row Row Row Your Boat
+    g.fillStyle(0x4fc3f7).fillRect(0, 84, 120, 36);
+    g.fillStyle(0xb3e5fc);
+    for (let i = 0; i < 4; i++) g.fillEllipse(15 + i * 30, 85, 30, 10);
+    g.lineStyle(6, 0x8d6e63).lineBetween(20, 44, 52, 94).lineBetween(100, 44, 68, 94); // oars
+    g.fillStyle(0xe53935).fillPoints([new Phaser.Math.Vector2(14, 62), new Phaser.Math.Vector2(106, 62), new Phaser.Math.Vector2(92, 88), new Phaser.Math.Vector2(28, 88)], true);
+    g.fillStyle(0xffffff).fillRect(14, 62, 92, 6);
+  }],
+  songBridge: [120, 120, (g) => { // London Bridge
+    g.fillStyle(0x4fc3f7).fillRect(0, 96, 120, 24);
+    g.fillStyle(0x90a4ae).fillRect(4, 50, 112, 18);
+    for (const x of [4, 52, 100]) g.fillRect(x, 50, 16, 50);
+    g.lineStyle(6, 0x78909c).beginPath().arc(36, 100, 16, Math.PI, 0).strokePath();
+    g.beginPath().arc(84, 100, 16, Math.PI, 0).strokePath();
+    g.fillStyle(0x607d8b).fillRect(8, 26, 10, 26).fillRect(102, 26, 10, 26);
+    g.fillStyle(0xe53935).fillTriangle(13, 10, 4, 28, 22, 28).fillTriangle(107, 10, 98, 28, 116, 28);
+  }],
+  songCow: [120, 120, (g) => { // Old MacDonald
+    g.fillStyle(0xfff3e0).fillTriangle(30, 30, 24, 8, 42, 26).fillTriangle(90, 30, 96, 8, 78, 26); // horns
+    g.fillStyle(0xffffff).fillEllipse(20, 46, 26, 14).fillEllipse(100, 46, 26, 14); // ears
+    g.fillStyle(0xffffff).fillEllipse(60, 60, 76, 80);
+    g.lineStyle(3, 0xbdbdbd).strokeEllipse(60, 60, 76, 80);
+    g.fillStyle(0x424242).fillEllipse(40, 40, 22, 16).fillEllipse(80, 34, 16, 12);
+    g.fillStyle(0xf8bbd0).fillEllipse(60, 86, 56, 30);
+    g.fillStyle(0xc2185b).fillEllipse(50, 86, 8, 6).fillEllipse(70, 86, 8, 6);
+    eye(g, 46, 56, 5);
+    eye(g, 74, 56, 5);
+  }],
+  songSunrise: [120, 120, (g) => { // Morning Mood (Grieg)
+    g.fillStyle(0xffb74d);
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI + (i + 0.5) * (Math.PI / 7);
+      g.fillTriangle(60 + Math.cos(a - 0.12) * 42, 80 + Math.sin(a - 0.12) * 42, 60 + Math.cos(a + 0.12) * 42, 80 + Math.sin(a + 0.12) * 42, 60 + Math.cos(a) * 60, 80 + Math.sin(a) * 60);
+    }
+    g.fillStyle(0xffd54f).beginPath().arc(60, 80, 34, Math.PI, 0).closePath().fillPath();
+    g.fillStyle(0x81c784).fillEllipse(30, 100, 90, 40).fillEllipse(94, 104, 80, 34);
+    g.fillStyle(0x66bb6a).fillRect(0, 100, 120, 20);
+  }],
+  songViolin: [120, 120, (g) => { // Minuet in G (Bach)
+    g.lineStyle(4, 0x8d6e63).lineBetween(14, 110, 108, 12); // bow
+    g.fillStyle(0xa1572b).fillEllipse(58, 84, 46, 40).fillEllipse(58, 50, 38, 34);
+    g.fillStyle(0xffffff).fillEllipse(36, 68, 12, 12).fillEllipse(80, 68, 12, 12); // waist
+    g.fillStyle(0x5d4037).fillRect(54, 6, 8, 46).fillCircle(58, 8, 6);
+    g.lineStyle(1.5, 0xfff3e0);
+    for (const dx of [-3, 0, 3]) g.lineBetween(58 + dx, 14, 58 + dx, 96);
+    g.lineStyle(2, 0x3e2723).lineBetween(46, 74, 48, 88).lineBetween(70, 74, 68, 88);
+  }],
   // "Pick a song" button: two little music notes in a circle.
   songsBtn: [72, 72, (g) => {
     g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);
