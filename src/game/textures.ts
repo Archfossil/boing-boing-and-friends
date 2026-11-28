@@ -107,6 +107,74 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(COLORS.ink, 0.75).fillEllipse(30, 46, 18, 13).fillRect(36, 18, 5, 29);
     g.fillTriangle(41, 18, 52, 26, 41, 30);
   }],
+  // Song-picker pictures for Mani's game (one per song, so she can choose without reading).
+  songBun: [120, 120, (g) => {
+    g.fillStyle(0xb7773f).fillEllipse(60, 66, 108, 92);
+    g.fillStyle(0xe0a060).fillEllipse(60, 60, 100, 82);
+    g.fillStyle(0xffffff, 0.35).fillEllipse(42, 40, 30, 14);
+    g.lineStyle(10, 0xfff8e1).lineBetween(60, 26, 60, 96).lineBetween(18, 60, 102, 60);
+    eye(g, 46, 72, 4);
+    eye(g, 74, 72, 4);
+  }],
+  songLamb: [120, 120, (g) => {
+    g.fillStyle(0x5d4a5a).fillRect(36, 88, 10, 26).fillRect(74, 88, 10, 26);
+    const wool = [[34, 54, 22], [60, 44, 24], [86, 54, 22], [44, 76, 22], [76, 76, 22], [60, 66, 26]];
+    g.fillStyle(0xcfc4e0); // soft outline so the white wool shows up on white cards
+    for (const [x, y, r] of wool) g.fillCircle(x, y, r + 3);
+    g.fillStyle(0xfaf7ff);
+    for (const [x, y, r] of wool) g.fillCircle(x, y, r);
+    g.fillStyle(0x5d4a5a).fillEllipse(60, 70, 34, 38);
+    g.fillEllipse(40, 60, 16, 9).fillEllipse(80, 60, 16, 9);
+    g.fillStyle(0xffffff).fillCircle(53, 66, 4).fillCircle(67, 66, 4);
+    g.fillStyle(0xff8fb0).fillEllipse(60, 80, 8, 5);
+  }],
+  songStar: [120, 120, (g) => {
+    const pts: Phaser.Math.Vector2[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 ? 24 : 56;
+      pts.push(new Phaser.Math.Vector2(60 + Math.cos(a) * r, 64 + Math.sin(a) * r));
+    }
+    g.fillStyle(0xffc107).fillPoints(pts, true);
+    g.fillStyle(0xffe082).fillCircle(60, 64, 22);
+    eye(g, 51, 60, 4);
+    eye(g, 69, 60, 4);
+    g.lineStyle(3, COLORS.ink).beginPath().arc(60, 66, 8, 0.4, Math.PI - 0.4).strokePath();
+    cheeks(g, 44, 76, 70);
+  }],
+  songBell: [120, 120, (g) => {
+    g.fillStyle(0xd4a017).fillCircle(60, 18, 8);
+    g.fillStyle(0xffca28);
+    g.beginPath().moveTo(60, 20).lineTo(84, 30).lineTo(94, 86).lineTo(26, 86).lineTo(36, 30).closePath().fillPath();
+    g.fillEllipse(60, 30, 50, 24).fillRoundedRect(16, 80, 88, 14, 7);
+    g.fillStyle(0xd4a017).fillCircle(60, 102, 10);
+    g.fillStyle(0xffffff, 0.5).fillEllipse(46, 50, 10, 30);
+    g.lineStyle(4, 0xff8fc8).lineBetween(100, 20, 112, 12).lineBetween(104, 36, 116, 34); // ding!
+  }],
+  songSun: [120, 120, (g) => {
+    g.fillStyle(0xffa726);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      g.fillTriangle(
+        60 + Math.cos(a - 0.18) * 36, 60 + Math.sin(a - 0.18) * 36,
+        60 + Math.cos(a + 0.18) * 36, 60 + Math.sin(a + 0.18) * 36,
+        60 + Math.cos(a) * 58, 60 + Math.sin(a) * 58,
+      );
+    }
+    g.fillStyle(0xffd54f).fillCircle(60, 60, 38);
+    eye(g, 48, 54, 5);
+    eye(g, 72, 54, 5);
+    g.lineStyle(4, COLORS.ink).beginPath().arc(60, 62, 14, 0.3, Math.PI - 0.3).strokePath();
+    cheeks(g, 40, 80, 68);
+  }],
+  // "Pick a song" button: two little music notes in a circle.
+  songsBtn: [72, 72, (g) => {
+    g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);
+    g.fillStyle(0xb197fc);
+    g.fillEllipse(24, 50, 16, 12).fillEllipse(48, 46, 16, 12);
+    g.fillRect(29, 20, 5, 30).fillRect(53, 16, 5, 30);
+    g.fillPoints([new Phaser.Math.Vector2(29, 20), new Phaser.Math.Vector2(58, 16), new Phaser.Math.Vector2(58, 24), new Phaser.Math.Vector2(29, 28)], true);
+  }],
   // Snake — green, wiggly (faces left, toward the player)
   snake: [120, 56, (g) => {
     g.fillStyle(COLORS.snakeGreen);
@@ -181,6 +249,27 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(0xff7043).fillCircle(42, 38, 5);
   }],
 
+  // Sushi-cat's cooking tools. Knife: blade pointing down (origin bottom-centre = the tip).
+  knife: [40, 150, (g) => {
+    g.fillStyle(0x8d6e63).fillRoundedRect(10, 0, 20, 52, 8);
+    g.fillStyle(0x6d4c41).fillCircle(20, 14, 3).fillCircle(20, 36, 3);
+    g.fillStyle(0xcfd8dc).fillRect(8, 50, 24, 8);
+    g.fillStyle(0xeceff1);
+    g.beginPath().moveTo(8, 58).lineTo(32, 58).lineTo(32, 128).lineTo(20, 150).lineTo(8, 140).closePath().fillPath();
+    g.fillStyle(0xffffff, 0.8).fillRect(12, 62, 5, 70);
+  }],
+  // Wooden rice paddle / spoon (origin near the bowl end).
+  spoon: [44, 150, (g) => {
+    g.fillStyle(0xd7a86e).fillRoundedRect(16, 0, 12, 100, 6);
+    g.fillEllipse(22, 120, 40, 56);
+    g.fillStyle(0xe8c495).fillEllipse(18, 114, 16, 30);
+  }],
+  // A rolled-up sushi log, before slicing.
+  sushiLog: [240, 70, (g) => {
+    g.fillStyle(0x1b5e20).fillRoundedRect(0, 0, 240, 70, 32);
+    g.fillStyle(0x2e7d32).fillRoundedRect(12, 8, 216, 14, 7);
+    g.fillStyle(0x0d3d12, 0.5).fillRoundedRect(12, 52, 216, 8, 4);
+  }],
   ring: [100, 100, (g) => {
     g.lineStyle(12, 0xffd54f).strokeCircle(50, 50, 42);
     g.lineStyle(4, 0xfff59d).strokeCircle(50, 50, 46);
@@ -192,6 +281,40 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
   ringFront: [100, 100, (g) => {
     g.lineStyle(12, 0xffd54f).beginPath().arc(50, 50, 42, -Math.PI / 2, Math.PI / 2).strokePath();
     g.lineStyle(4, 0xfff59d).beginPath().arc(50, 50, 46, -Math.PI / 2, Math.PI / 2).strokePath();
+  }],
+  // Branchy coral for Dumpling's sandy sea floor. Drawn pale so each one can be tinted a
+  // different colour. Origin bottom-centre.
+  coral: [64, 72, (g) => {
+    g.fillStyle(0xffffff);
+    g.fillRoundedRect(28, 30, 9, 42, 4);
+    g.fillRoundedRect(12, 22, 8, 34, 4).fillRoundedRect(46, 16, 8, 38, 4);
+    g.fillRect(16, 50, 20, 7).fillRect(32, 46, 18, 7);
+    g.fillCircle(32, 28, 7).fillCircle(16, 20, 6).fillCircle(50, 14, 6).fillCircle(24, 40, 4).fillCircle(42, 34, 4);
+    g.fillStyle(0xe8e0e8);
+    g.fillCircle(31, 40, 2).fillCircle(32, 58, 2).fillCircle(16, 34, 2).fillCircle(50, 30, 2);
+  }],
+  // The bubbly water ring Dumpling blows after a flip.
+  waterRing: [90, 90, (g) => {
+    g.lineStyle(11, 0x81d4fa, 0.85).strokeCircle(45, 45, 33);
+    g.lineStyle(4, 0xffffff, 0.95).beginPath().arc(45, 45, 33, Math.PI * 1.1, Math.PI * 1.6).strokePath();
+    g.fillStyle(0xffffff, 0.9).fillCircle(70, 30, 3).fillCircle(22, 62, 2);
+  }],
+  // Treasure chest at the end of each dive. Origin bottom-centre.
+  chest: [130, 100, (g) => {
+    g.fillStyle(0x8d5524).fillRoundedRect(8, 40, 114, 58, 8);
+    g.fillStyle(0xa86a35).fillRoundedRect(8, 10, 114, 40, { tl: 30, tr: 30, bl: 4, br: 4 });
+    g.fillStyle(0xffca28).fillRect(8, 44, 114, 8).fillRect(30, 10, 10, 88).fillRect(90, 10, 10, 88);
+    g.fillStyle(0xffe082).fillRoundedRect(56, 50, 18, 22, 4);
+    g.fillStyle(0x5d3a1a).fillCircle(65, 58, 3).fillRect(64, 58, 2, 8);
+  }],
+  chestOpen: [130, 130, (g) => {
+    g.fillStyle(0xa86a35).fillRoundedRect(8, 0, 114, 40, { tl: 30, tr: 30, bl: 4, br: 4 }); // lid, open behind
+    g.fillStyle(0xffca28).fillRect(30, 0, 10, 40).fillRect(90, 0, 10, 40);
+    g.fillStyle(0xffd54f);
+    for (let i = 0; i < 9; i++) g.fillCircle(22 + i * 11, 66 - (i % 3) * 6, 9); // gold coins & pearls
+    g.fillStyle(0xffffff).fillCircle(48, 58, 7).fillCircle(84, 56, 7);
+    g.fillStyle(0x8d5524).fillRoundedRect(8, 70, 114, 58, 8);
+    g.fillStyle(0xffca28).fillRect(8, 74, 114, 8).fillRect(30, 70, 10, 58).fillRect(90, 70, 10, 58);
   }],
   waves: [128, 28, (g) => {
     g.fillStyle(0x81d4fa).fillRect(0, 12, 128, 16);

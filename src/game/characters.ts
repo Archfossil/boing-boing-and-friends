@@ -62,8 +62,23 @@ export function pick<T>(arr: readonly T[]): T {
 /** Things Mani the Music Moose says. Short words — the player is 5 and may not read yet. */
 export const MANI_LINES = {
   start: ["Let's play!", 'Music time!', 'Ready? Play!'],
+  pick: ['Pick a song!', 'Which song?', 'Choose a song!'],
   hint: ['This one!', 'The shiny key!', 'Tap the glowing key!'],
   groovy: ['Groovy!', 'Toot toot!', 'So good!', 'Dance time!'],
   done: ['Bravo!', 'What a song!', 'Encore!', 'Beautiful!'],
   listen: ['Listen to your song!', 'You played this!'],
+};
+
+/** Things Sushi-cat says while cooking. Short words — the player is 5 and may not read yet. */
+export const SUSHI_LINES = {
+  cook: ["Let's cook!", 'Cooking time!'],
+  stir: ['Stir the rice!', 'Round and round!'],
+  chop: ['Chop chop!', 'Slice it up!'],
+  spread: ['Spread the rice!', 'Smoosh smoosh!'],
+  roll: ['Roll it up!', 'Roll roll roll!'],
+  slice: ['Cut the roll!', 'Chop chop!'],
+  shape: ['Shape the rice!', 'Pat pat pat!'],
+  top: ['Fish on top!', 'Put it on!'],
+  great: ['Purr-fect!', 'Yummy!', 'Great job!', 'Ooh, nice!'],
+  follow: ['Follow the star!', 'Trace the dots!'],
 };

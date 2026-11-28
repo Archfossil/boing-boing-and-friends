@@ -268,3 +268,43 @@ export function note(midi: number, dur = 0.9): void {
     o.stop(t + dur);
   }
 }
+
+/** Dumpling blows a coral / water ring forward: a quick airy "puhh!". */
+export function blow(): void {
+  const ac = ready('blow', 150);
+  if (!ac) return;
+  const t = ac.currentTime;
+  const src = ac.createBufferSource();
+  src.buffer = noise(ac, 0.35);
+  const bp = ac.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(600, t);
+  bp.frequency.exponentialRampToValueAtTime(2400, t + 0.25);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.3, t + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.33);
+  src.connect(bp).connect(g).connect(ac.destination);
+  src.start(t);
+  src.stop(t + 0.35);
+}
+
+/** Sushi-cat's knife: a soft wooden "chok!". */
+export function chop(): void {
+  const ac = ready('chop', 80);
+  if (!ac) return;
+  const t = ac.currentTime;
+  const src = ac.createBufferSource();
+  src.buffer = noise(ac, 0.12);
+  const lp = ac.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 1800;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.35, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+  src.connect(lp).connect(g).connect(ac.destination);
+  src.start(t);
+  src.stop(t + 0.12);
+  tone('sine', [[0, 180], [0.08, 70]], 0.12, 0.25, 'chopThump');
+}

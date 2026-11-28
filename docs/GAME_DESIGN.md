@@ -20,8 +20,8 @@ Everything bounces, wobbles and sparkles. Nothing punishes her.
 ```
 Menu (pick a friend)
  ├── Boing-Boing's Big Adventure     (with Kitty Cat)  — speedy explorable platformer
- ├── Dumpling's Ring Swim                               — underwater swimmer
- ├── Sushi-cat's Sushi Shop                             — catch & cook
+ ├── Dumpling's Dive                                    — side-scrolling swim with paths
+ ├── Sushi-cat's Sushi Shop                             — catch, then cook (trace dotted lines)
  └── Mani the Music Moose's Keyboard                    — falling-notes music game
 ```
 
@@ -57,49 +57,88 @@ single jump, Kitty warns before holes, and the 🏠 button is always there.
 **Ideas to grow into:** more themed levels (forest, candy land, night sky), a picture map to pick a level,
 collectible acorns that unlock hats, a bubble shield, Kitty riding on Boing-Boing's head.
 
-## 2. Dumpling's Ring Swim — underwater
+## 2. Dumpling's Dive — side-scrolling swim with paths
 
 | | |
 |---|---|
-| Control | **Hold anywhere = swim up.** Let go = gently sink (buoyant, floaty). |
-| Movement | Dumpling stays on the left; the sea scrolls past. Nose tilts with movement. |
-| Goal | Swim through golden rings (ding + sparkle). Every 10 → "Splash-tastic!" |
-| Bonus | **Shrimp** snacks float by ("Yum, shrimp!"). |
-| Baddies | Green **sea-snakes** (hiss) — always placed on the opposite side from the next ring, so there's a clear path. |
-| Missing a ring | Nothing happens. Another one is coming. |
+| Control | **Hold anywhere = swim up.** Let go = gently sink (buoyant, floaty). Still the only control. |
+| Movement | Dumpling stays on the left; hand-built seas scroll past (Gradius-style). Nose tilts with movement. |
+| Paths | **Rock islands** split the water into upper and lower paths (Sunken Cave has a three-way split). **Caves** have rock ceilings. Each path has different goodies — rings up high, shrimp and corals down low. |
+| Rocks | **Soft**: touching one just nudges her (a little squish) into the nearest open path. She can never get stuck or squished; every spot has at least ~110px of open water. |
+| Coral blast | Touch the **sand** → she scoops a coral onto her snoot and, a moment later, **blows it forward**. It spins ahead and collects any rings and shrimp it flies through. (Corals regrow.) |
+| Water ring | Swim up fast at the surface → leap out + flip. **After splashing down she blows a water ring** forward that collects rings and shrimp too. Some rings hang in the air, just for leaps. |
+| Goal | Swim through golden rings (ding + sparkle); every 10 → "Splash-tastic!" At the end the sea glides to a stop at a **treasure chest**, which pops open, then the next level starts. |
+| Bonus | **Shrimp** snacks ("Yum, shrimp!"). |
+| Baddies | Green **sea-snakes** (hiss when they appear) bob in open water, never blocking the only way through. Bumping one = blink + nudge, nothing lost. |
+| Missing a ring | Nothing happens. |
 
-**Ideas:** jumping out of the water at the surface for a big splash + flip, bubble trails,
-friendly fish schools, treasure chests, a "ring rainbow" bonus row.
+**Levels** are data (`DiveLevel`) at the top of `DumplingScene.ts`: sand `floor` points, `caves` (rock
+ceilings), `islands` (`[x, top, bottom]` points), ring trails (straight or wavy), shrimp and snakes, plus
+a colour theme. Currently **Coral Reef** and **Sunken Cave**. Rules when editing: keep ≥110px of open
+water at every x, and keep rings/shrimp before `goalX - 480` (the sea stops there).
 
-## 3. Sushi-cat's Sushi Shop — catch & cook
+**Ideas:** friendly fish schools, more levels (kelp forest, glowing night sea), corals that bop
+sea-snakes away, a "ring rainbow" bonus row.
+
+## 3. Sushi-cat's Sushi Shop — catch, then cook
+
+Two phases per meal.
+
+**1. Catch**
 
 | | |
 |---|---|
 | Control | **Slide finger = move Sushi-cat** left/right along the counter. |
-| Goal | The recipe card shows 3 ingredients. Catch them on her head to fill the card → a sushi roll spins up + jingle. |
+| Goal | The recipe card shows 3 ingredients. Catch them on her head to fill the card. |
 | Ingredients | rice, nori, **shrimp**, salmon, avocado, cucumber. They tumble with bouncy physics. |
 | Shrimp | Her favorite — shrimp recipes are weighted ~3–4× more likely, and catching shrimp gets its own "Shrimp!" pop. |
 | Wrong ingredient | Bounces off her head (fun, no penalty). |
 | Baddies | **Spiders** drop down sometimes (skitter). Touching one = "Dizzy!" for 1 second. |
 | Fairness | 65% of drops are something the recipe still needs. |
 
-**Ideas:** a conveyor belt showing all rolls made today, customers (Boing-Boing, Kitty Cat, Dumpling)
-who come to eat the rolls, a "Shrimp Party" bonus round where it rains shrimp, Matter.js stacking
-where ingredients pile into a bowl.
+**2. Cook** (Cooking Mama–style): the kitchen clears, a cutting board appears, and each step is a
+**dotted line to trace with a finger** — a glowing star leads the way and the food changes *as she
+drags*:
+
+| Step | Line | What happens |
+|---|---|---|
+| Stir! | circle in the pot | water turns into fluffy rice, bubbles pop |
+| Chop! | 2 lines down each filling (knife) | *chok!* — the food really splits into pieces |
+| Spread! | zigzag across the nori (paddle) | the rice spreads along with her finger |
+| Roll! | swipe up the mat | the mat rolls up into a log as she goes |
+| Cut! | 3 lines down the log | it pops into 4 sushi slices |
+| Shape! *(nigiri)* | circle round a rice ball | it pats into an oval, then two rice beds |
+| On top! *(nigiri)* | line from the fish to the rice | both fish slices slide onto the rice |
+
+**Rolls** (Shrimp Roll, Shrimp & Avocado, Salmon, Cucumber, Rainbow): Stir → Chop → Spread → Roll → Cut.
+**Nigiri** (Shrimp Nigiri, Salmon Nigiri): Stir → Chop → Shape → On top.
+
+**No failing:** wandering off the line just pauses (it follows the closest point within 90px, a bit
+ahead of her progress); no timer; each line needs its own finger press; after 5s without progress a
+ghost star zooms along to show the way ("Follow the star!"). Tunables at the top of `SushiCatScene.ts`.
+
+The finished meal is shown off with its name, one piece goes on the **plate** (8 pieces → "Yum yum!"),
+and it's back to catching with a new recipe.
+
+**Ideas:** customers (Boing-Boing, Kitty Cat, Dumpling) who come to eat, a "Shrimp Party" bonus round
+where it rains shrimp, frying tempura, decorating the plate.
 
 ## 4. Mani the Music Moose — falling-notes keyboard
 
 | | |
 |---|---|
+| Pick a song | Big **picture cards**, one per song (bun, lamb, star, bell, sun) — no reading needed. Tapping one plays a peek of the tune, then it starts. Finished songs get a gold star; the next one gently pulses. The ♪ button next to 🏠 brings the cards back any time. |
 | Control | **Tap a key** — six big rainbow keys (C D E F G A) along the bottom. Tapping anywhere in a lane counts. A S D F G H or 1–6 on a computer. |
 | Play | Coloured notes fall down the lanes onto rings above the keys. Tap the matching colour as a note reaches its ring and it plays. |
 | Never fail | If she isn't ready, the note **waits** on its ring, the key glows and the ring pulses; after a few seconds Mani says "This one!". The song moves at her pace. |
 | Wrong key | Just plays that note (it's also a toy piano). Nothing is lost. |
 | In time | Notes keep flowing with the song's real rhythm; every 5 in a row → "Groovy!" |
-| End of song | Confetti, Boing-Boing & Kitty pop up to cheer, Mani **plays the whole song back** ("You played this!"), then the next song starts. |
+| End of song | Confetti, Boing-Boing & Kitty pop up to cheer, Mani **plays the whole song back** ("You played this!"), then the song cards come back. |
 | Songs | Hot Cross Buns, Mary Had a Little Lamb, Twinkle Twinkle Little Star, Frère Jacques, Ode to Joy — all public domain. Written as note names in `SONGS` at the top of `MusicMooseScene.ts` (e.g. `"C C G G A A G2"`, `.5` = half beat). |
 
-**Ideas:** a picture song-picker, animal-sound instrument modes (moo-piano!), a drum backing beat,
+To add a song: add a line to `SONGS` with a title, notes, a card colour and an `icon` texture (draw one in `textures.ts`).
+
+**Ideas:** animal-sound instrument modes (moo-piano!), a drum backing beat,
 recording her own tune and playing it back, Mani's friends as a band.
 
 ---
@@ -118,6 +157,8 @@ All sounds are synthesized (see `src/audio/sfx.ts`) so the game ships with zero 
 | `bonk()` | Bumped a baddie | Gentle. |
 | `yay()` | Milestone, roll made | Little arpeggio. |
 | `swish()` | Swim stroke | |
+| `chop()` | Sushi-cat's knife | Wooden "chok!". |
+| `blow()` | Dumpling blows a coral / water ring | Airy "puhh". |
 | `note(midi)` | Mani's keyboard | Soft bell-ish piano, real pitches. |
 | `zoom()` | Boost pad | Rising buzz. |
 | `whee()` | Loop-de-loop | Sliding whistle. |
