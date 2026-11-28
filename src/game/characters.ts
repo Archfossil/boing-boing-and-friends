@@ -97,7 +97,7 @@ export const SUSHI_LINES = {
 
 /** Things Floyd the pterodactyl says (shown in a speech bubble — there are no voices). */
 export const FLOYD_LINES = {
-  type: ['Type the word!', 'Find the letters!', 'Can you spell it?'],
+  type: ['What did you paint?', 'Spell it!', 'Find the letters!'],
   typed: ['You wrote it!', 'Great spelling!', 'Yes!', 'Super!'],
   pick: ['Pick one to paint!'],
   paint: ['Paint it your way!', "Let's paint!"],

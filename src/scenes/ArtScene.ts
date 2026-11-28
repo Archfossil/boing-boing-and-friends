@@ -4,15 +4,16 @@ import { playMusic } from '../audio/music';
 import { FLOYD_LINES, pick } from '../game/characters';
 import { W, H, FONT, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, SpeechBubble, gradientBackground, textStyle } from '../game/ui';
 
-// Floyd's Cave Paintings: an early-reading + painting game. No voices — everything is visual.
-//  1. TYPE THE WORD: three flash cards, one at a time. Each shows a picture (a tree) with its
-//     word underneath (TREE), empty letter boxes, and a little keyboard of scrambled letters.
-//     She types the word by tapping the keys in order. The next letter to find glows in the
-//     word; a wrong key just wobbles; if she's stuck, the right key gently pulses.
-//  2. PICK one of the three pictures to paint; Floyd flies to it on the cave wall.
-//  3. PAINT: 🖌 free painting with any colour, or 123 paint-by-numbers (tap a numbered
+// Floyd's Cave Paintings: paint first, then spell what you painted. No voices.
+//  1. PICK one of three pictures to paint; Floyd flies to it on the cave wall.
+//  2. PAINT: 🖌 free painting with any colour, or 123 paint-by-numbers (tap a numbered
 //     area with the matching numbered pot). ◀ ▶ fly between paintings; the cards button
 //     starts a new round, whose paintings are added further along the cave.
+//  3. SPELL IT: when she's done (the ✓ button, or finishing paint-by-numbers) a card shows
+//     the picture with its word underneath (TREE), empty letter boxes, and a little keyboard
+//     of scrambled letters. She types the word by tapping the keys in order: the next letter
+//     glows; a wrong key just wobbles; if she's stuck, the right key pulses. Then the word
+//     appears under her painting.
 
 // ---------- tunables ----------
 const ROUND_SIZE = 3; // flash cards per round
@@ -284,7 +285,8 @@ interface Painting {
   labels: Phaser.GameObjects.Text[];
   filled: boolean[];
   caption: Phaser.GameObjects.Text[];
-  done: boolean;
+  done: boolean; // all paint-by-numbers areas filled
+  spelled: boolean; // she's typed its word
 }
 
 export class ArtScene extends Phaser.Scene {
@@ -299,9 +301,8 @@ export class ArtScene extends Phaser.Scene {
   // typing phase
   private overlay?: C;
   private round: Picture[] = [];
-  private cardIndex = 0;
+  private spelling?: Painting; // the painting whose word she's typing
   private card?: C;
-  private dots: Phaser.GameObjects.Arc[] = [];
   private typing?: Typing;
   private pics: PicCard[] = [];
   private lightToken = 0;
@@ -316,6 +317,7 @@ export class ArtScene extends Phaser.Scene {
   private arrowL!: Phaser.GameObjects.Image;
   private arrowR!: Phaser.GameObjects.Image;
   private brushBtn!: C;
+  private doneBtn!: C;
   private numBtn!: C;
   private stroke?: { x: number; y: number };
 
@@ -331,9 +333,8 @@ export class ArtScene extends Phaser.Scene {
     this.used = new Set();
     this.overlay = undefined;
     this.round = [];
-    this.cardIndex = 0;
+    this.spelling = undefined;
     this.card = undefined;
-    this.dots = [];
     this.typing = undefined;
     this.pics = [];
     this.lightToken = 0;
@@ -388,14 +389,14 @@ export class ArtScene extends Phaser.Scene {
     this.bubble.say(pick(lines), 2200);
   }
 
-  // ======================= 1. TYPE THE WORDS =======================
+  // ======================= 1. PICK A PICTURE =======================
 
   private startRound(): void {
-    this.phase = 'type';
+    this.phase = 'pick';
     this.setPaintUIVisible(false);
     const cam = this.cameras.main;
     this.floyd.setFlipX(false);
-    this.floydAt = { x: cam.scrollX + 470, y: 66 }; // between the home button and the progress dots
+    this.floydAt = { x: cam.scrollX + 470, y: 66 };
 
     // Three pictures, preferring ones she hasn't seen yet this time.
     let pool = PICTURES.filter((p) => !this.used.has(p.word));
@@ -405,25 +406,50 @@ export class ArtScene extends Phaser.Scene {
     }
     this.round = Phaser.Utils.Array.Shuffle([...pool]).slice(0, ROUND_SIZE);
     this.round.forEach((p) => this.used.add(p.word));
-    this.cardIndex = 0;
 
     const o = (this.overlay = this.add.container(0, 0).setScrollFactor(0).setDepth(800));
     o.add(this.add.rectangle(W / 2, H / 2, W, H, 0x4e342e, 0.96));
     pinAll(o);
-    // One dot per flash card, filled in as each word gets typed.
-    this.dots = this.round.map((_, i) => {
-      const d = this.add.circle(W / 2 + (i - 1) * 44, 44, 13, 0xffe0b2, 0.25).setStrokeStyle(3, 0xffe0b2);
-      o.add(d);
-      pinAll(d);
-      return d;
+    this.floydSays(FLOYD_LINES.pick);
+    const xs = [300, 640, 980];
+    this.pics = this.round.map((pic, i) => {
+      const c = this.add.container(xs[i], 360);
+      const bg = this.add.graphics();
+      bg.fillStyle(0xefebe9).fillRoundedRect(-145, -115, 290, 230, 26);
+      bg.lineStyle(6, 0xa1887f).strokeRoundedRect(-145, -115, 290, 230, 26);
+      const g = this.add.graphics();
+      drawPicture(g, pic, -124, -95, 0.62, true);
+      c.add([bg, g]);
+      o.add(c);
+      pinAll(c);
+      c.setScale(0);
+      this.tweens.add({ targets: c, scale: 1, duration: 350, delay: i * 120, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: c, scale: 1.06, duration: 500, delay: 500 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      return { pic, c };
     });
-    this.showCard();
+  }
+
+  // ======================= 3. SPELL WHAT YOU PAINTED =======================
+
+  /** She's done painting: a card to type the painting's word on. */
+  private spellPainting(p: Painting): void {
+    if (p.spelled || this.phase === 'type') return;
+    this.phase = 'type';
+    this.spelling = p;
+    this.stroke = undefined;
+    this.setPaintUIVisible(false);
+    const cam = this.cameras.main;
+    this.floyd.setFlipX(false);
+    this.floydAt = { x: cam.scrollX + 470, y: 66 };
+    const o = (this.overlay = this.add.container(0, 0).setScrollFactor(0).setDepth(800));
+    o.add(this.add.rectangle(W / 2, H / 2, W, H, 0x4e342e, 0.96));
+    pinAll(o);
+    this.showCard(p.pic);
   }
 
   /** One flash card: picture, its word, empty boxes, and a keyboard to type it on. */
-  private showCard(): void {
+  private showCard(pic: Picture): void {
     this.card?.destroy();
-    const pic = this.round[this.cardIndex];
     const word = pic.word;
     const n = word.length;
     const c = (this.card = this.add.container(0, 0));
@@ -536,41 +562,25 @@ export class ArtScene extends Phaser.Scene {
       l.setColor('#81c784');
       this.tweens.add({ targets: l, y: l.y - 18, duration: 160, delay: j * 70, yoyo: true, ease: 'Quad.easeOut' });
     });
-    const dot = this.dots[this.cardIndex];
-    dot.setFillStyle(0xffeb3b, 1);
-    this.tweens.add({ targets: dot, scale: { from: 1.6, to: 1 }, duration: 300, ease: 'Back.easeOut' });
     this.time.delayedCall(1500, () => {
       if (this.phase !== 'type') return;
-      this.cardIndex++;
-      if (this.cardIndex < this.round.length) this.showCard();
-      else this.readyToPick();
-    });
-  }
-
-  /** All three typed: show the three pictures with their words; tap one to paint it. */
-  private readyToPick(): void {
-    this.card?.destroy();
-    this.card = undefined;
-    this.typing = undefined;
-    this.phase = 'pick';
-    yay();
-    this.floydSays(FLOYD_LINES.pick);
-    const xs = [300, 640, 980];
-    this.pics = this.round.map((pic, i) => {
-      const c = this.add.container(xs[i], 300);
-      const bg = this.add.graphics();
-      bg.fillStyle(0xefebe9).fillRoundedRect(-145, -115, 290, 230, 26);
-      bg.lineStyle(6, 0xa1887f).strokeRoundedRect(-145, -115, 290, 230, 26);
-      const g = this.add.graphics();
-      drawPicture(g, pic, -124, -95, 0.62, true);
-      const word = this.add.text(0, 165, pic.word, textStyle(56, '#fff3e0', '#4e342e')).setOrigin(0.5);
-      c.add([bg, g, word]);
-      this.overlay!.add(c);
-      pinAll(c);
-      c.setScale(0);
-      this.tweens.add({ targets: c, scale: 1, duration: 350, delay: i * 120, ease: 'Back.easeOut' });
-      this.tweens.add({ targets: c, scale: 1.06, duration: 500, delay: 500 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      return { pic, c };
+      const p = this.spelling!;
+      p.spelled = true;
+      this.spelling = undefined;
+      this.card?.destroy();
+      this.card = undefined;
+      this.typing = undefined;
+      const o = this.overlay!;
+      this.overlay = undefined;
+      this.tweens.add({ targets: o, alpha: 0, duration: 300, onComplete: () => o.destroy() });
+      // Back to the painting: Floyd perches again and her word appears under it.
+      this.floyd.setFlipX(true);
+      this.floydAt = { x: p.cx + 250, y: 70 };
+      this.phase = 'paint';
+      this.setPaintUIVisible(true);
+      for (const l of p.caption) l.setAlpha(1);
+      void this.lightUp(p.caption);
+      for (let i = 0; i < 6; i++) this.time.delayedCall(i * 120, () => sparkleBurst(this, p.cx + Phaser.Math.Between(-200, 200), PY + Phaser.Math.Between(150, 280), 0xffeb3b));
     });
   }
 
@@ -629,12 +639,12 @@ export class ArtScene extends Phaser.Scene {
       const [lx, ly] = labelSpot(pic, i);
       return this.add.text(ox + lx * PAINT_SCALE, oy + ly * PAINT_SCALE, String(reg.n), textStyle(30, hex(INK), '#ffffff')).setOrigin(0.5).setDepth(5).setVisible(false);
     });
-    // The word, written under the painting.
+    // The word, written under the painting once she's spelled it.
     const n = pic.word.length;
     const caption = [...pic.word].map((ch, j) =>
-      this.add.text(cx + (j - (n - 1) / 2) * 46, PY + 268, ch, textStyle(50, '#fff3e0', '#4e342e')).setOrigin(0.5).setDepth(5),
+      this.add.text(cx + (j - (n - 1) / 2) * 46, PY + 268, ch, textStyle(50, '#fff3e0', '#4e342e')).setOrigin(0.5).setDepth(5).setAlpha(0),
     );
-    this.paintings.push({ pic, cx, fills, rt, labels, filled: pic.regions.map(() => false), caption, done: false });
+    this.paintings.push({ pic, cx, fills, rt, labels, filled: pic.regions.map(() => false), caption, done: false, spelled: false });
   }
 
   private flyTo(i: number): void {
@@ -700,6 +710,19 @@ export class ArtScene extends Phaser.Scene {
       this.startRound();
     });
 
+    // ✓ "I'm done painting": spell what you painted.
+    this.doneBtn = pin(
+      this.add.container(W - 80, 170, [
+        this.add.circle(0, 0, 48, 0x66bb6a).setStrokeStyle(6, 0xffffff),
+        this.add.text(0, 2, '✓', textStyle(60, '#ffffff', '#2e7d32')).setOrigin(0.5),
+      ]).setSize(96, 96),
+    );
+    pinAll(this.doneBtn);
+    tap(this.doneBtn, () => {
+      pop();
+      this.spellPainting(this.paintings[this.cur]);
+    });
+
     // Mode buttons: 🖌 free painting and 123 paint-by-numbers.
     this.brushBtn = pin(this.add.container(1075, 650, [this.add.image(0, 0, 'btnBrush')]).setSize(96, 96));
     this.numBtn = pin(
@@ -720,6 +743,13 @@ export class ArtScene extends Phaser.Scene {
     if (v) {
       this.arrowL.setVisible(this.cur > 0);
       this.arrowR.setVisible(this.cur < this.paintings.length - 1);
+      const p = this.paintings[this.cur];
+      this.doneBtn.setVisible(!!p && !p.spelled);
+      if (p && !p.spelled) {
+        this.tweens.killTweensOf(this.doneBtn);
+        this.doneBtn.setScale(1);
+        this.tweens.add({ targets: this.doneBtn, scale: 1.1, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      }
     }
   }
 
@@ -878,7 +908,10 @@ export class ArtScene extends Phaser.Scene {
     }
     this.tweens.add({ targets: this.floyd, angle: { from: 0, to: -360 }, duration: 800, ease: 'Cubic.easeOut' });
     this.floydSays(FLOYD_LINES.done);
-    void this.lightUp(p.caption);
+    // Then: spell what she painted.
+    this.time.delayedCall(1800, () => {
+      if (this.phase === 'paint' && this.paintings[this.cur] === p) this.spellPainting(p);
+    });
   }
 
   // ---------- input routing ----------
