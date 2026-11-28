@@ -41,7 +41,9 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 - ✅ Mani the Music Moose: falling-notes rainbow keyboard game with 5 songs; notes wait for her, playback after each song
 - ✅ Mani: picture song-picker (gold stars for finished songs, ♪ button to switch songs)
 - Mani: more songs, a "free play" piano with animal sounds, real art for Mani
-- Dumpling: friendly fish schools, treasure chests, "ring rainbow" bonus
+- ✅ Dumpling's Dive: hand-built scrolling levels with up/down rock paths and caves, sand coral-blast,
+  water ring after flips, treasure chest at the end. Two levels: Coral Reef, Sunken Cave
+- Dumpling: friendly fish schools, more levels, "ring rainbow" bonus
 - Sushi-cat: customers (Boing-Boing, Kitty, Dumpling) order rolls; "Shrimp Party" bonus where it rains shrimp
 - Matter.js experiment for Sushi-cat: ingredients pile and wobble in a bowl
 - Kitty Cat mini-game? (e.g. a gentle "help Kitty find Boing-Boing" hide & seek)

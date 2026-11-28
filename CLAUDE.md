@@ -54,7 +54,7 @@ src/
     BootScene.ts          Loads real art (when it exists) then generates placeholders
     MenuScene.ts          Pick-a-friend screen
     BoingBoingScene.ts    Speedy explorable platformer (hills, loops, springs, 2 levels) with Kitty Cat
-    DumplingScene.ts      Underwater: swim through rings, eat shrimp, dodge sea-snakes
+    DumplingScene.ts      Dumpling's Dive: scrolling seas with rock paths, coral blast, water rings (2 levels)
     SushiCatScene.ts      Catch falling ingredients to make sushi rolls (shrimp-heavy!)
     MusicMooseScene.ts    Mani the Music Moose: falling notes onto a rainbow keyboard; notes wait for her
 docs/                     Design docs — read GAME_DESIGN.md and CHARACTERS.md before gameplay work
@@ -86,6 +86,8 @@ public/                   Static files (manifest, icon, future assets/)
   (`Terrain.sample(x)` → height + slope), so she can run up/down hills, keep momentum and ride loops.
   Levels are plain data (`LevelSpec`) at the top of `BoingBoingScene.ts` — add points/platforms/springs there.
   Loops need flat ground ~240px before and ~360px after the entry x.
+- Dumpling's scene also has its own physics (no Arcade): the sea is `DiveLevel` data — sand curve, cave
+  ceilings and rock islands — and `stayInWater()` keeps her inside open water. Keep ≥110px gaps.
 - `physics.add.collider(group, single, cb)` calls `cb(single, groupChild)` — Phaser puts the single
   object first. Put the single object first yourself so arguments read naturally.
 - Mobile browsers block audio until a tap: `unlockAudio()` is called from the menu's first tap.

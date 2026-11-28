@@ -261,6 +261,40 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.lineStyle(12, 0xffd54f).beginPath().arc(50, 50, 42, -Math.PI / 2, Math.PI / 2).strokePath();
     g.lineStyle(4, 0xfff59d).beginPath().arc(50, 50, 46, -Math.PI / 2, Math.PI / 2).strokePath();
   }],
+  // Branchy coral for Dumpling's sandy sea floor. Drawn pale so each one can be tinted a
+  // different colour. Origin bottom-centre.
+  coral: [64, 72, (g) => {
+    g.fillStyle(0xffffff);
+    g.fillRoundedRect(28, 30, 9, 42, 4);
+    g.fillRoundedRect(12, 22, 8, 34, 4).fillRoundedRect(46, 16, 8, 38, 4);
+    g.fillRect(16, 50, 20, 7).fillRect(32, 46, 18, 7);
+    g.fillCircle(32, 28, 7).fillCircle(16, 20, 6).fillCircle(50, 14, 6).fillCircle(24, 40, 4).fillCircle(42, 34, 4);
+    g.fillStyle(0xe8e0e8);
+    g.fillCircle(31, 40, 2).fillCircle(32, 58, 2).fillCircle(16, 34, 2).fillCircle(50, 30, 2);
+  }],
+  // The bubbly water ring Dumpling blows after a flip.
+  waterRing: [90, 90, (g) => {
+    g.lineStyle(11, 0x81d4fa, 0.85).strokeCircle(45, 45, 33);
+    g.lineStyle(4, 0xffffff, 0.95).beginPath().arc(45, 45, 33, Math.PI * 1.1, Math.PI * 1.6).strokePath();
+    g.fillStyle(0xffffff, 0.9).fillCircle(70, 30, 3).fillCircle(22, 62, 2);
+  }],
+  // Treasure chest at the end of each dive. Origin bottom-centre.
+  chest: [130, 100, (g) => {
+    g.fillStyle(0x8d5524).fillRoundedRect(8, 40, 114, 58, 8);
+    g.fillStyle(0xa86a35).fillRoundedRect(8, 10, 114, 40, { tl: 30, tr: 30, bl: 4, br: 4 });
+    g.fillStyle(0xffca28).fillRect(8, 44, 114, 8).fillRect(30, 10, 10, 88).fillRect(90, 10, 10, 88);
+    g.fillStyle(0xffe082).fillRoundedRect(56, 50, 18, 22, 4);
+    g.fillStyle(0x5d3a1a).fillCircle(65, 58, 3).fillRect(64, 58, 2, 8);
+  }],
+  chestOpen: [130, 130, (g) => {
+    g.fillStyle(0xa86a35).fillRoundedRect(8, 0, 114, 40, { tl: 30, tr: 30, bl: 4, br: 4 }); // lid, open behind
+    g.fillStyle(0xffca28).fillRect(30, 0, 10, 40).fillRect(90, 0, 10, 40);
+    g.fillStyle(0xffd54f);
+    for (let i = 0; i < 9; i++) g.fillCircle(22 + i * 11, 66 - (i % 3) * 6, 9); // gold coins & pearls
+    g.fillStyle(0xffffff).fillCircle(48, 58, 7).fillCircle(84, 56, 7);
+    g.fillStyle(0x8d5524).fillRoundedRect(8, 70, 114, 58, 8);
+    g.fillStyle(0xffca28).fillRect(8, 74, 114, 8).fillRect(30, 70, 10, 58).fillRect(90, 70, 10, 58);
+  }],
   waves: [128, 28, (g) => {
     g.fillStyle(0x81d4fa).fillRect(0, 12, 128, 16);
     g.fillStyle(0xe1f5fe);

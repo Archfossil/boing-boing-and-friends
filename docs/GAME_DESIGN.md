@@ -20,7 +20,7 @@ Everything bounces, wobbles and sparkles. Nothing punishes her.
 ```
 Menu (pick a friend)
  ├── Boing-Boing's Big Adventure     (with Kitty Cat)  — speedy explorable platformer
- ├── Dumpling's Ring Swim                               — underwater swimmer
+ ├── Dumpling's Dive                                    — side-scrolling swim with paths
  ├── Sushi-cat's Sushi Shop                             — catch & cook
  └── Mani the Music Moose's Keyboard                    — falling-notes music game
 ```
@@ -57,19 +57,28 @@ single jump, Kitty warns before holes, and the 🏠 button is always there.
 **Ideas to grow into:** more themed levels (forest, candy land, night sky), a picture map to pick a level,
 collectible acorns that unlock hats, a bubble shield, Kitty riding on Boing-Boing's head.
 
-## 2. Dumpling's Ring Swim — underwater
+## 2. Dumpling's Dive — side-scrolling swim with paths
 
 | | |
 |---|---|
-| Control | **Hold anywhere = swim up.** Let go = gently sink (buoyant, floaty). |
-| Movement | Dumpling stays on the left; the sea scrolls past. Nose tilts with movement. |
-| Goal | Swim through golden rings (ding + sparkle). Every 10 → "Splash-tastic!" |
-| Bonus | **Shrimp** snacks float by ("Yum, shrimp!"). |
-| Baddies | Green **sea-snakes** (hiss) — always placed on the opposite side from the next ring, so there's a clear path. |
-| Missing a ring | Nothing happens. Another one is coming. |
+| Control | **Hold anywhere = swim up.** Let go = gently sink (buoyant, floaty). Still the only control. |
+| Movement | Dumpling stays on the left; hand-built seas scroll past (Gradius-style). Nose tilts with movement. |
+| Paths | **Rock islands** split the water into upper and lower paths (Sunken Cave has a three-way split). **Caves** have rock ceilings. Each path has different goodies — rings up high, shrimp and corals down low. |
+| Rocks | **Soft**: touching one just nudges her (a little squish) into the nearest open path. She can never get stuck or squished; every spot has at least ~110px of open water. |
+| Coral blast | Touch the **sand** → she scoops a coral onto her snoot and, a moment later, **blows it forward**. It spins ahead and collects any rings and shrimp it flies through. (Corals regrow.) |
+| Water ring | Swim up fast at the surface → leap out + flip. **After splashing down she blows a water ring** forward that collects rings and shrimp too. Some rings hang in the air, just for leaps. |
+| Goal | Swim through golden rings (ding + sparkle); every 10 → "Splash-tastic!" At the end the sea glides to a stop at a **treasure chest**, which pops open, then the next level starts. |
+| Bonus | **Shrimp** snacks ("Yum, shrimp!"). |
+| Baddies | Green **sea-snakes** (hiss when they appear) bob in open water, never blocking the only way through. Bumping one = blink + nudge, nothing lost. |
+| Missing a ring | Nothing happens. |
 
-**Ideas:** jumping out of the water at the surface for a big splash + flip, bubble trails,
-friendly fish schools, treasure chests, a "ring rainbow" bonus row.
+**Levels** are data (`DiveLevel`) at the top of `DumplingScene.ts`: sand `floor` points, `caves` (rock
+ceilings), `islands` (`[x, top, bottom]` points), ring trails (straight or wavy), shrimp and snakes, plus
+a colour theme. Currently **Coral Reef** and **Sunken Cave**. Rules when editing: keep ≥110px of open
+water at every x, and keep rings/shrimp before `goalX - 480` (the sea stops there).
+
+**Ideas:** friendly fish schools, more levels (kelp forest, glowing night sea), corals that bop
+sea-snakes away, a "ring rainbow" bonus row.
 
 ## 3. Sushi-cat's Sushi Shop — catch & cook
 
@@ -121,6 +130,7 @@ All sounds are synthesized (see `src/audio/sfx.ts`) so the game ships with zero 
 | `bonk()` | Bumped a baddie | Gentle. |
 | `yay()` | Milestone, roll made | Little arpeggio. |
 | `swish()` | Swim stroke | |
+| `blow()` | Dumpling blows a coral / water ring | Airy "puhh". |
 | `note(midi)` | Mani's keyboard | Soft bell-ish piano, real pitches. |
 | `zoom()` | Boost pad | Rising buzz. |
 | `whee()` | Loop-de-loop | Sliding whistle. |

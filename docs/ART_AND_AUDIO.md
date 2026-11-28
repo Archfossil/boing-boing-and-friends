@@ -25,6 +25,7 @@ All sprites are currently drawn in code in `src/game/textures.ts`. To use real a
 | `shrimp`, `rice`, `nori`, `salmon`, `avocado`, `cucumber` | ~48×44 | SushiCat (shrimp also Dumpling) |
 | `roll` | 64×64 | SushiCat |
 | `ring`, `heart`, `bubble`, `sparkle`, `home` | various | UI / pickups |
+| `coral`, `waterRing`, `chest`, `chestOpen` | 64×72 (pale, tinted), 90×90, 130×100/130 | Dumpling's Dive |
 | `grass`, `hills`, `seaweed` | tiles | backgrounds |
 | `mushroom`, `boostPad`, `tree`, `goal` | 112×80, 100×30, 160×220, 200×340 (bottom-centre origin) | BoingBoing level pieces |
 | `btnLeft`, `btnRight`, `btnJump`, `replay` | 150×150, 160×160 | BoingBoing on-screen controls |
