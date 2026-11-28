@@ -13,6 +13,7 @@ starring her real stuffed animals. Read this whole file before changing anything
   sparkles/sounds for doing good things.
 - Sessions are short and can be quit any time via the 🏠 home button.
 - No ads, no in-app purchases, no network calls, no tracking, no accounts. Ever.
+- **No voices / text-to-speech.** Words are taught visually (see Floyd's typing game).
 
 ## Tech stack
 
@@ -57,6 +58,7 @@ src/
     DumplingScene.ts      Dumpling's Dive: scrolling seas with rock paths, coral blast, water rings (2 levels)
     SushiCatScene.ts      Catch ingredients, then cook them by tracing dotted lines (stir, chop, roll…)
     MusicMooseScene.ts    Mani the Music Moose: falling notes onto a rainbow keyboard; notes wait for her
+    ArtScene.ts           Floyd's Cave Paintings: type words on a little keyboard (early reading), then paint
 docs/                     Design docs — read GAME_DESIGN.md and CHARACTERS.md before gameplay work
 public/                   Static files (manifest, icon, future assets/)
 ```
@@ -64,7 +66,7 @@ public/                   Static files (manifest, icon, future assets/)
 ## Conventions
 
 - **Art swap contract:** placeholder textures are generated under fixed keys
-  (`boing`, `kitty`, `dumpling`, `sushi`, `mani`, `snake`, `spider`, `shrimp`, `ring`, …).
+  (`boing`, `kitty`, `dumpling`, `sushi`, `mani`, `floyd`, `snake`, `spider`, `shrimp`, `ring`, …).
   To add real art, load an image with the same key in `BootScene.preload()`; `makeTextures`
   skips keys that already exist. Don't rename keys without updating every scene.
 - **Sound contract:** call the named functions in `audio/sfx.ts` (`hiss()`, `skitter()`, …).
@@ -91,7 +93,18 @@ public/                   Static files (manifest, icon, future assets/)
 - `physics.add.collider(group, single, cb)` calls `cb(single, groupChild)` — Phaser puts the single
   object first. Put the single object first yourself so arguments read naturally.
 - Mobile browsers block audio until a tap: `unlockAudio()` is called from the menu's first tap.
+- **Buttons inside a screen-pinned container must be pinned too.** Phaser tests taps using each
+  child's own scroll factor, so `container.setScrollFactor(0)` alone makes the buttons inside
+  untappable once the camera scrolls. Use `pinAll()` (ArtScene) or set it on every child.
 - Mani's scene calls `stopMusic()` instead of `playMusic()` — her keyboard playing is the music there.
+
+## Automated playtests
+
+- Always fully mute them: start the headless browser with `--mute-audio` **and** set
+  `localStorage['boing.muted'] = '1'` before the game loads.
+- `game.scene.start(...)` from the console leaves the Menu running underneath — stop it first
+  (`game.scene.stop('Menu')`) or clicks will land on menu cards.
+- Give clicks ~250ms to be processed before reading game state back.
 
 ## Working on this repo
 

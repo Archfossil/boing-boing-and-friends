@@ -40,6 +40,9 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 - Boing-Boing: more levels (forest → candy land → night sky); a level-select map with pictures
 - ✅ Mani the Music Moose: falling-notes rainbow keyboard game with 5 songs; notes wait for her, playback after each song
 - ✅ Mani: picture song-picker (gold stars for finished songs, ♪ button to switch songs)
+- ✅ Floyd's Cave Paintings: picture + word flash cards she types on a scrambled-letter keyboard,
+  then free painting and paint-by-numbers on cave-wall paintings
+- Floyd: more words, lowercase, first-letter sound games, a gallery of saved paintings
 - Mani: more songs, a "free play" piano with animal sounds, real art for Mani
 - ✅ Dumpling's Dive: hand-built scrolling levels with up/down rock paths and caves, sand coral-blast,
   water ring after flips, treasure chest at the end. Two levels: Coral Reef, Sunken Cave

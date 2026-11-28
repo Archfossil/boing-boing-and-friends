@@ -22,7 +22,8 @@ Menu (pick a friend)
  ├── Boing-Boing's Big Adventure     (with Kitty Cat)  — speedy explorable platformer
  ├── Dumpling's Dive                                    — side-scrolling swim with paths
  ├── Sushi-cat's Sushi Shop                             — catch, then cook (trace dotted lines)
- └── Mani the Music Moose's Keyboard                    — falling-notes music game
+ ├── Mani the Music Moose's Keyboard                    — falling-notes music game
+ └── Floyd's Cave Paintings                             — type the word, then paint
 ```
 
 Planned later: a "Friends" sticker book (collect stickers from all games), and the
@@ -140,6 +141,41 @@ To add a song: add a line to `SONGS` with a title, notes, a card colour and an `
 
 **Ideas:** animal-sound instrument modes (moo-piano!), a drum backing beat,
 recording her own tune and playing it back, Mani's friends as a band.
+
+## 5. Floyd's Cave Paintings — type the word, then paint
+
+Floyd the pterodactyl makes cave paintings. Early reading first, then painting. **No voices** —
+reading is taught by matching letter shapes.
+
+**1. Type the word** — three flash cards, one at a time (three dots at the top show progress).
+
+| | |
+|---|---|
+| The card | A big picture (a tree) with its word underneath (**TREE**), and empty letter boxes. |
+| Keyboard | 9 big letter keys in two staggered rows: the word's letters plus a few others, scrambled. |
+| Typing | Tap the letters in order to fill the boxes. The **next letter to find glows orange and is underlined** in the word; typed letters turn green. Repeated letters (the two E's in TREE) use the same key twice. |
+| Wrong key | A little wobble and the needed letter glows again. Nothing is lost. |
+| Stuck | After 5s without a right letter, the right key gently pulses. |
+| Word done | Boxes turn green and bounce, a dot fills, then the next card. |
+
+**2. Pick one to paint** — the three pictures with their words; tap one and Floyd flies to it.
+
+**3. Paint** — the painting is a charcoal outline on a rock slab, with its **word written underneath**.
+
+| | |
+|---|---|
+| 🖌 Free paint | 9 colour pots; drag a finger to paint anywhere on the slab. |
+| 123 Paint by numbers | Pots show big numbers. Tap an area with the matching number to fill it. Wrong number → that area's number pops up and the right pot bounces. Small areas forgive near misses. Finishing → celebration and the word lights up letter by letter. |
+| ◀ ▶ | Floyd flies between paintings. |
+| Cards button | A new round of three words; their paintings are added further along the cave — nothing is erased. |
+
+**Pictures** live in `PICTURES` at the top of `ArtScene.ts`: CAR, SUN, FISH, CAT, TREE, BOAT, STAR, HOUSE.
+Each is a list of simple shapes (polygon/circle/ellipse/rect) in a 400×300 box with a number, plus
+outline-only `deco` lines. Number labels are placed automatically on a visible part of each area.
+To add a word: add a picture there (keep words short and in capitals).
+
+**Ideas:** more words, lowercase letters, first-letter games ("Which one starts with C?"),
+a gallery of saved paintings, Floyd's friends visiting the cave.
 
 ---
 

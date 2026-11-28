@@ -99,6 +99,39 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     eye(g, 98, 72, 6);
     cheeks(g, 48, 112, 92);
   }],
+  // Floyd — friendly teal pterodactyl with an orange crest (faces right, wings up)
+  floyd: [170, 120, (g) => {
+    g.fillStyle(0x26a69a).fillTriangle(70, 62, 34, 4, 22, 50); // far wing
+    g.fillStyle(COLORS.floydTeal).fillTriangle(62, 70, 12, 70, 46, 82); // tail
+    g.fillStyle(COLORS.floydWing).fillTriangle(84, 62, 40, 2, 20, 62); // near wing (membrane)
+    g.fillStyle(COLORS.floydTeal).fillTriangle(84, 62, 40, 2, 46, 14);
+    g.fillStyle(COLORS.floydTeal).fillEllipse(84, 74, 78, 46); // body
+    g.fillStyle(COLORS.floydBelly).fillEllipse(90, 84, 54, 24);
+    g.fillStyle(COLORS.floydCrest).fillTriangle(116, 40, 92, 8, 130, 34); // crest
+    g.fillStyle(COLORS.floydTeal).fillCircle(126, 50, 24); // head
+    g.fillStyle(COLORS.floydBeak).fillTriangle(140, 46, 168, 60, 140, 64); // long beak
+    g.fillStyle(COLORS.floydTeal).fillRect(76, 94, 7, 18).fillRect(94, 94, 7, 18); // legs
+    g.fillStyle(COLORS.floydBeak).fillEllipse(78, 113, 14, 6).fillEllipse(98, 113, 14, 6);
+    eye(g, 128, 46, 6);
+    g.fillStyle(0xff5fa2, 0.45).fillEllipse(126, 62, 14, 8);
+  }],
+  // Floyd's art game buttons: a paintbrush, and a fan of word cards ("new words").
+  btnBrush: [96, 96, (g) => {
+    g.fillStyle(0xffffff, 0.92).fillCircle(48, 48, 46);
+    g.lineStyle(10, 0x8d6e63).lineBetween(66, 22, 42, 56);
+    g.fillStyle(0xbdbdbd).fillRect(34, 52, 14, 10);
+    g.fillStyle(0xe53935).fillTriangle(30, 60, 46, 62, 26, 78);
+  }],
+  btnCards: [96, 96, (g) => {
+    g.fillStyle(0xffffff, 0.92).fillCircle(48, 48, 46);
+    g.fillStyle(0xffcc80).fillRoundedRect(18, 30, 30, 40, 5);
+    g.fillStyle(0xa5d6a7).fillRoundedRect(33, 24, 30, 40, 5);
+    g.fillStyle(0x90caf9).fillRoundedRect(48, 30, 30, 40, 5);
+    g.fillStyle(0xffffff).fillRect(54, 40, 18, 4).fillRect(54, 48, 14, 4).fillRect(54, 56, 18, 4);
+  }],
+  brushDot: [36, 36, (g) => {
+    g.fillStyle(0xffffff).fillCircle(18, 18, 17);
+  }],
   // A falling note "gem" for Mani's game: drawn white so each lane can tint it its own colour.
   noteGem: [72, 72, (g) => {
     g.fillStyle(0xffffff).fillCircle(36, 36, 33);
@@ -455,6 +488,7 @@ const BLINKS: Record<string, { skin: number; eyes: [number, number, number][] }>
   dumpling: { skin: COLORS.dumplingCyan, eyes: [[106, 36, 5]] },
   sushi: { skin: COLORS.sushiOrange, eyes: [[28, 38, 5], [52, 38, 5]] },
   mani: { skin: COLORS.maniBrown, eyes: [[62, 72, 6], [98, 72, 6]] },
+  floyd: { skin: COLORS.floydTeal, eyes: [[128, 46, 6]] },
 };
 
 function closedEyes(g: G, skin: number, eyes: [number, number, number][]) {

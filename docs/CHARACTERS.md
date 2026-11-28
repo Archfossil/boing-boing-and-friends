@@ -39,6 +39,13 @@ Colors are defined in `src/game/characters.ts` (`COLORS`) — keep this table in
 - **Personality:** cheerful and encouraging; bops his head to every note. Says "Groovy!", "Bravo!"
 - **Game:** the falling-notes keyboard game. Lines live in `MANI_LINES` in `src/game/characters.ts`.
 
+### Floyd 🦕 — the cave painter (pterodactyl)
+- **Looks:** friendly **teal** pterodactyl, light wing membranes, peach belly, **orange crest**, long pale beak.
+  *(Placeholder look — update to match the real stuffie.)*
+- **Color:** teal `#4db6ac`, wings `#80cbc4`, belly `#ffe0b2`, crest `#ffa726`, beak `#ffcc80`
+- **Personality:** gentle and encouraging; flies between his cave paintings. Says "Great spelling!", "Cave-tastic!"
+- **Game:** Floyd's Cave Paintings (type the word, then paint). Lines in `FLOYD_LINES`.
+
 ## Villains (silly, never scary)
 
 ### Snakes 🐍
