@@ -29,6 +29,7 @@ All sprites are currently drawn in code in `src/game/textures.ts`. To use real a
 | `mushroom`, `boostPad`, `tree`, `goal` | 112×80, 100×30, 160×220, 200×340 (bottom-centre origin) | BoingBoing level pieces |
 | `btnLeft`, `btnRight`, `btnJump`, `replay` | 150×150, 160×160 | BoingBoing on-screen controls |
 | `noteGem` | 72×72 (white — tinted per lane) | MusicMoose falling notes, counter icon |
+| `songBun`, `songLamb`, `songStar`, `songBell`, `songSun`, `songsBtn` | 120×120, 72×72 | MusicMoose song cards and ♪ button |
 
 ### Making art from the real stuffed animals (fun parent project)
 

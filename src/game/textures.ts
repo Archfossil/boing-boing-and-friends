@@ -107,6 +107,74 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(COLORS.ink, 0.75).fillEllipse(30, 46, 18, 13).fillRect(36, 18, 5, 29);
     g.fillTriangle(41, 18, 52, 26, 41, 30);
   }],
+  // Song-picker pictures for Mani's game (one per song, so she can choose without reading).
+  songBun: [120, 120, (g) => {
+    g.fillStyle(0xb7773f).fillEllipse(60, 66, 108, 92);
+    g.fillStyle(0xe0a060).fillEllipse(60, 60, 100, 82);
+    g.fillStyle(0xffffff, 0.35).fillEllipse(42, 40, 30, 14);
+    g.lineStyle(10, 0xfff8e1).lineBetween(60, 26, 60, 96).lineBetween(18, 60, 102, 60);
+    eye(g, 46, 72, 4);
+    eye(g, 74, 72, 4);
+  }],
+  songLamb: [120, 120, (g) => {
+    g.fillStyle(0x5d4a5a).fillRect(36, 88, 10, 26).fillRect(74, 88, 10, 26);
+    const wool = [[34, 54, 22], [60, 44, 24], [86, 54, 22], [44, 76, 22], [76, 76, 22], [60, 66, 26]];
+    g.fillStyle(0xcfc4e0); // soft outline so the white wool shows up on white cards
+    for (const [x, y, r] of wool) g.fillCircle(x, y, r + 3);
+    g.fillStyle(0xfaf7ff);
+    for (const [x, y, r] of wool) g.fillCircle(x, y, r);
+    g.fillStyle(0x5d4a5a).fillEllipse(60, 70, 34, 38);
+    g.fillEllipse(40, 60, 16, 9).fillEllipse(80, 60, 16, 9);
+    g.fillStyle(0xffffff).fillCircle(53, 66, 4).fillCircle(67, 66, 4);
+    g.fillStyle(0xff8fb0).fillEllipse(60, 80, 8, 5);
+  }],
+  songStar: [120, 120, (g) => {
+    const pts: Phaser.Math.Vector2[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 ? 24 : 56;
+      pts.push(new Phaser.Math.Vector2(60 + Math.cos(a) * r, 64 + Math.sin(a) * r));
+    }
+    g.fillStyle(0xffc107).fillPoints(pts, true);
+    g.fillStyle(0xffe082).fillCircle(60, 64, 22);
+    eye(g, 51, 60, 4);
+    eye(g, 69, 60, 4);
+    g.lineStyle(3, COLORS.ink).beginPath().arc(60, 66, 8, 0.4, Math.PI - 0.4).strokePath();
+    cheeks(g, 44, 76, 70);
+  }],
+  songBell: [120, 120, (g) => {
+    g.fillStyle(0xd4a017).fillCircle(60, 18, 8);
+    g.fillStyle(0xffca28);
+    g.beginPath().moveTo(60, 20).lineTo(84, 30).lineTo(94, 86).lineTo(26, 86).lineTo(36, 30).closePath().fillPath();
+    g.fillEllipse(60, 30, 50, 24).fillRoundedRect(16, 80, 88, 14, 7);
+    g.fillStyle(0xd4a017).fillCircle(60, 102, 10);
+    g.fillStyle(0xffffff, 0.5).fillEllipse(46, 50, 10, 30);
+    g.lineStyle(4, 0xff8fc8).lineBetween(100, 20, 112, 12).lineBetween(104, 36, 116, 34); // ding!
+  }],
+  songSun: [120, 120, (g) => {
+    g.fillStyle(0xffa726);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      g.fillTriangle(
+        60 + Math.cos(a - 0.18) * 36, 60 + Math.sin(a - 0.18) * 36,
+        60 + Math.cos(a + 0.18) * 36, 60 + Math.sin(a + 0.18) * 36,
+        60 + Math.cos(a) * 58, 60 + Math.sin(a) * 58,
+      );
+    }
+    g.fillStyle(0xffd54f).fillCircle(60, 60, 38);
+    eye(g, 48, 54, 5);
+    eye(g, 72, 54, 5);
+    g.lineStyle(4, COLORS.ink).beginPath().arc(60, 62, 14, 0.3, Math.PI - 0.3).strokePath();
+    cheeks(g, 40, 80, 68);
+  }],
+  // "Pick a song" button: two little music notes in a circle.
+  songsBtn: [72, 72, (g) => {
+    g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);
+    g.fillStyle(0xb197fc);
+    g.fillEllipse(24, 50, 16, 12).fillEllipse(48, 46, 16, 12);
+    g.fillRect(29, 20, 5, 30).fillRect(53, 16, 5, 30);
+    g.fillPoints([new Phaser.Math.Vector2(29, 20), new Phaser.Math.Vector2(58, 16), new Phaser.Math.Vector2(58, 24), new Phaser.Math.Vector2(29, 28)], true);
+  }],
   // Snake — green, wiggly (faces left, toward the player)
   snake: [120, 56, (g) => {
     g.fillStyle(COLORS.snakeGreen);

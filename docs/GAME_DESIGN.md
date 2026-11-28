@@ -91,15 +91,18 @@ where ingredients pile into a bowl.
 
 | | |
 |---|---|
+| Pick a song | Big **picture cards**, one per song (bun, lamb, star, bell, sun) — no reading needed. Tapping one plays a peek of the tune, then it starts. Finished songs get a gold star; the next one gently pulses. The ♪ button next to 🏠 brings the cards back any time. |
 | Control | **Tap a key** — six big rainbow keys (C D E F G A) along the bottom. Tapping anywhere in a lane counts. A S D F G H or 1–6 on a computer. |
 | Play | Coloured notes fall down the lanes onto rings above the keys. Tap the matching colour as a note reaches its ring and it plays. |
 | Never fail | If she isn't ready, the note **waits** on its ring, the key glows and the ring pulses; after a few seconds Mani says "This one!". The song moves at her pace. |
 | Wrong key | Just plays that note (it's also a toy piano). Nothing is lost. |
 | In time | Notes keep flowing with the song's real rhythm; every 5 in a row → "Groovy!" |
-| End of song | Confetti, Boing-Boing & Kitty pop up to cheer, Mani **plays the whole song back** ("You played this!"), then the next song starts. |
+| End of song | Confetti, Boing-Boing & Kitty pop up to cheer, Mani **plays the whole song back** ("You played this!"), then the song cards come back. |
 | Songs | Hot Cross Buns, Mary Had a Little Lamb, Twinkle Twinkle Little Star, Frère Jacques, Ode to Joy — all public domain. Written as note names in `SONGS` at the top of `MusicMooseScene.ts` (e.g. `"C C G G A A G2"`, `.5` = half beat). |
 
-**Ideas:** a picture song-picker, animal-sound instrument modes (moo-piano!), a drum backing beat,
+To add a song: add a line to `SONGS` with a title, notes, a card colour and an `icon` texture (draw one in `textures.ts`).
+
+**Ideas:** animal-sound instrument modes (moo-piano!), a drum backing beat,
 recording her own tune and playing it back, Mani's friends as a band.
 
 ---

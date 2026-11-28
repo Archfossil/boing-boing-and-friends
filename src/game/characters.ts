@@ -62,6 +62,7 @@ export function pick<T>(arr: readonly T[]): T {
 /** Things Mani the Music Moose says. Short words — the player is 5 and may not read yet. */
 export const MANI_LINES = {
   start: ["Let's play!", 'Music time!', 'Ready? Play!'],
+  pick: ['Pick a song!', 'Which song?', 'Choose a song!'],
   hint: ['This one!', 'The shiny key!', 'Tap the glowing key!'],
   groovy: ['Groovy!', 'Toot toot!', 'So good!', 'Dance time!'],
   done: ['Bravo!', 'What a song!', 'Encore!', 'Beautiful!'],

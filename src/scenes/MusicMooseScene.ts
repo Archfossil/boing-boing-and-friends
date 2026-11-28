@@ -2,15 +2,15 @@ import Phaser from 'phaser';
 import { note, yay, boing, pop } from '../audio/sfx';
 import { stopMusic } from '../audio/music';
 import { MANI_LINES, pick } from '../game/characters';
-import { W, H, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, SpeechBubble, gradientBackground, textStyle } from '../game/ui';
+import { W, H, FONT, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, SpeechBubble, gradientBackground, textStyle } from '../game/ui';
 
 // Mani the Music Moose: a gentle "falling notes" keyboard game.
 // Coloured notes fall down six lanes onto a rainbow keyboard. Tap the matching key
 // (or anywhere in that lane) when a note reaches its ring and it plays. If she's not
 // ready, the note simply WAITS on the ring and its key glows — the song goes at her
 // pace and can't be failed. Playing in time keeps the music flowing ("Groovy!").
-// Any key can be played any time, like a toy piano. After each song, the friends
-// cheer, Mani plays the whole song back, and the next song starts.
+// Any key can be played any time, like a toy piano. Songs are chosen from big picture
+// cards; after each song the friends cheer, Mani plays it back, and the cards return.
 
 // ---------- tunables ----------
 const FALL_SPEED = 210; // how fast notes fall (px per second)
@@ -19,7 +19,7 @@ const HIT_WINDOW = 130; // a note this close to its ring (px) can be played
 const GROOVE_EVERY = 5; // notes in a row played in time → "Groovy!"
 const HINT_AFTER_MS = 3500; // a note waiting this long → Mani points at the key
 const PLAYBACK_BEAT_MS = 420; // tempo when Mani plays the finished song back
-const NEXT_SONG_DELAY_MS = 1500;
+const BACK_TO_PICKER_MS = 1500; // pause after the playback before the song cards come back
 
 // Six rainbow keys. Colours do the work — she doesn't need to read the letters.
 const LANES = [
@@ -33,15 +33,17 @@ const LANES = [
 const KEYBOARD = 'asdfgh'; // computer keys for the six lanes (1–6 work too)
 
 // Songs: note names (C D E F G A) with an optional length in beats (default 1), e.g. "G2", "C.5".
-// All public-domain tunes that fit on six keys.
+// All public-domain tunes that fit on six keys. `icon` is the picture on the song card.
 const SONGS = [
-  { title: 'Hot Cross Buns', notes: 'E D C2 E D C2 C.5 C.5 C.5 C.5 D.5 D.5 D.5 D.5 E D C2' },
-  { title: 'Mary Had a Little Lamb', notes: 'E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C2' },
-  { title: 'Twinkle Twinkle Little Star', notes: 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2' },
-  { title: 'Frère Jacques', notes: 'C D E C C D E C E F G2 E F G2 G.5 A.5 G.5 F.5 E C G.5 A.5 G.5 F.5 E C' },
-  { title: 'Ode to Joy', notes: 'E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2' },
+  { title: 'Hot Cross Buns', icon: 'songBun', color: 0xe0a060, notes: 'E D C2 E D C2 C.5 C.5 C.5 C.5 D.5 D.5 D.5 D.5 E D C2' },
+  { title: 'Mary Had a Little Lamb', icon: 'songLamb', color: 0xb197fc, notes: 'E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C2' },
+  { title: 'Twinkle Twinkle Little Star', icon: 'songStar', color: 0xffc107, notes: 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2' },
+  { title: 'Frère Jacques', icon: 'songBell', color: 0xff8fc8, notes: 'C D E C C D E C E F G2 E F G2 G.5 A.5 G.5 F.5 E C G.5 A.5 G.5 F.5 E C' },
+  { title: 'Ode to Joy', icon: 'songSun', color: 0xffa726, notes: 'E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2' },
 ];
-let songIndex = 0; // remembered while the game is open, so coming back carries on with the next song
+// Remembered while the game is open: finished songs get a gold star, and the next one is suggested.
+let lastSong = -1;
+const finishedSongs = new Set<number>();
 
 // ---------- layout (1280×720) ----------
 const LEFT = 260; // Mani's stage is to the left of the lanes
@@ -86,7 +88,11 @@ export class MusicMooseScene extends Phaser.Scene {
   private lastHintAt = 0;
   private combo = 0;
   private score = 0;
-  private phase: 'play' | 'done' = 'play';
+  private phase: 'pick' | 'play' | 'done' = 'pick';
+  private songIndex = 0;
+  private picker?: Phaser.GameObjects.Container;
+  private picking = false; // a card was tapped and its preview is playing
+  private playback: Phaser.Time.TimerEvent[] = []; // end-of-song timers, cancelled if she picks a new song
   private bopSide = 1;
 
   constructor() {
@@ -107,7 +113,11 @@ export class MusicMooseScene extends Phaser.Scene {
     this.waitingSince = this.lastHintAt = 0;
     this.combo = 0;
     this.score = 0;
-    this.phase = 'play';
+    this.phase = 'pick';
+    this.songIndex = 0;
+    this.picker = undefined;
+    this.picking = false;
+    this.playback = [];
     this.bopSide = 1;
 
     stopMusic(); // her playing is the music here
@@ -120,6 +130,14 @@ export class MusicMooseScene extends Phaser.Scene {
     this.title = this.add.text(LEFT + (W - LEFT) / 2, 50, '', textStyle(30, '#ffffff', '#7a4fa0')).setOrigin(0.5);
     addHomeButton(this);
     this.setScore = addCounter(this, 'noteGem', 0.7);
+    // ♪ button next to 🏠: back to the song cards at any time.
+    this.add.image(150, 56, 'songsBtn').setDepth(1000).setInteractive({ useHandCursor: true })
+      .on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => {
+        e.stopPropagation();
+        if (this.phase === 'pick') return;
+        pop();
+        this.showPicker();
+      });
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onPointer(p));
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
@@ -129,7 +147,7 @@ export class MusicMooseScene extends Phaser.Scene {
       if (i >= 0) this.play(i);
     });
 
-    this.startSong();
+    this.showPicker();
   }
 
   // ---------- building ----------
@@ -169,9 +187,84 @@ export class MusicMooseScene extends Phaser.Scene {
     });
   }
 
-  private startSong(): void {
+  // ---------- choosing a song ----------
+
+  /** Big picture cards, one per song. Tap one to hear a peek of it and start playing. */
+  private showPicker(): void {
+    this.clearSong();
+    this.phase = 'pick';
+    this.picking = false;
+    this.title.setText('');
+    this.picker?.destroy();
+    const c = (this.picker = this.add.container(0, 0).setDepth(50));
+    const panel = this.add.graphics();
+    panel.fillStyle(0xffffff, 0.6).fillRoundedRect(LEFT, 95, W - LEFT - 20, 615, 30);
+    c.add(panel);
+
+    const suggested = (lastSong + 1) % SONGS.length;
+    const mid = LEFT + (W - LEFT - 20) / 2;
+    const spots = [[mid - 315, 235], [mid, 235], [mid + 315, 235], [mid - 158, 535], [mid + 158, 535]];
+    SONGS.forEach((song, i) => {
+      const [x, y] = spots[i];
+      const card = this.add.container(x, y);
+      const bg = this.add.graphics();
+      bg.fillStyle(0xffffff, 0.95).fillRoundedRect(-140, -125, 280, 250, 30);
+      bg.lineStyle(7, song.color).strokeRoundedRect(-140, -125, 280, 250, 30);
+      const icon = this.add.image(0, -28, song.icon).setScale(1.3);
+      const label = this.add
+        .text(0, 88, song.title, { fontFamily: FONT, fontSize: '24px', color: '#5a3d6e', align: 'center', wordWrap: { width: 250 } })
+        .setOrigin(0.5);
+      card.add([bg, icon, label]);
+      if (finishedSongs.has(i)) card.add(this.add.image(108, -96, 'songStar').setScale(0.42));
+      card.setSize(280, 250).setInteractive({ useHandCursor: true });
+      card.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => {
+        e.stopPropagation();
+        this.pickSong(i, card);
+      });
+      c.add(card);
+      card.setScale(0);
+      this.tweens.add({ targets: card, scale: 1, duration: 350, delay: 60 * i, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: icon, y: -36, duration: 600 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (i === suggested) {
+        this.tweens.add({ targets: card, scale: { from: 1, to: 1.06 }, duration: 500, delay: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      }
+    });
+    this.bubble.say(pick(MANI_LINES.pick), 2500);
+  }
+
+  private pickSong(i: number, card: Phaser.GameObjects.Container): void {
+    if (this.phase !== 'pick' || this.picking) return;
+    this.picking = true;
+    this.tweens.killTweensOf(card);
+    card.setScale(1);
+    this.tweens.add({ targets: card, scale: 1.15, duration: 160, yoyo: true, ease: 'Quad.easeOut' });
+    sparkleBurst(this, card.x, card.y - 30, SONGS[i].color);
+    // A little peek of the tune: its first few notes.
+    parseSong(SONGS[i].notes).slice(0, 4).forEach((n, k) => this.time.delayedCall(k * 170, () => note(LANES[n.lane].midi, 0.5)));
+    this.time.delayedCall(800, () => {
+      const c = this.picker;
+      this.picker = undefined;
+      if (c) this.tweens.add({ targets: c, alpha: 0, duration: 250, onComplete: () => c.destroy() });
+      this.startSong(i);
+    });
+  }
+
+  /** Take away the current song's notes, glow, friends and any end-of-song playback. */
+  private clearSong(): void {
+    this.stopWaiting();
     for (const g of this.gems) g.img.destroy();
-    const song = SONGS[songIndex % SONGS.length];
+    this.gems = [];
+    this.lead = 0;
+    for (const t of this.playback) t.remove();
+    this.playback = [];
+    for (const f of this.friends) this.tweens.add({ targets: f, y: H + 100, duration: 350, ease: 'Back.easeIn', onComplete: () => f.destroy() });
+    this.friends = [];
+  }
+
+  private startSong(index: number): void {
+    this.clearSong();
+    this.songIndex = index;
+    const song = SONGS[index];
     this.song = parseSong(song.notes);
     this.gems = [];
     let at = 0;
@@ -231,7 +324,9 @@ export class MusicMooseScene extends Phaser.Scene {
   private stopWaiting(): void {
     if (!this.waiting) return;
     this.waiting = false;
-    const lane = this.gems[this.lead].lane;
+    const gem = this.gems[this.lead];
+    if (!gem) return;
+    const lane = gem.lane;
     const glow = this.keyGlow[lane];
     this.tweens.killTweensOf(glow);
     glow.setFillStyle(0xffffff, 0).setStrokeStyle(8, 0xffffff, 0).setScale(1);
@@ -242,6 +337,7 @@ export class MusicMooseScene extends Phaser.Scene {
   // ---------- playing ----------
 
   private onPointer(p: Phaser.Input.Pointer): void {
+    if (this.phase === 'pick') return; // the song cards handle their own taps
     if (p.y < TOP - 10 || p.x < LEFT) return; // home button, counter and Mani handle themselves
     const lane = Phaser.Math.Clamp(Math.floor((p.x - LEFT) / LANE_W), 0, LANES.length - 1);
     this.play(lane);
@@ -299,6 +395,8 @@ export class MusicMooseScene extends Phaser.Scene {
 
   private songDone(): void {
     this.phase = 'done';
+    finishedSongs.add(this.songIndex);
+    lastSong = this.songIndex;
     yay();
     this.time.delayedCall(450, () => yay());
     this.bubble.say(pick(MANI_LINES.done), 2200);
@@ -319,20 +417,16 @@ export class MusicMooseScene extends Phaser.Scene {
 
     // Then Mani plays the whole song back to her.
     let t = 1600;
-    this.time.delayedCall(t - 300, () => this.bubble.say(pick(MANI_LINES.listen), 2500));
+    this.playback.push(this.time.delayedCall(t - 300, () => this.bubble.say(pick(MANI_LINES.listen), 2500)));
     for (const n of this.song) {
-      this.time.delayedCall(t, () => {
+      this.playback.push(this.time.delayedCall(t, () => {
         note(LANES[n.lane].midi, Math.min(1.4, 0.5 + n.beats * 0.4));
         this.flashKey(n.lane);
         this.bop();
-      });
+      }));
       t += n.beats * PLAYBACK_BEAT_MS;
     }
-    this.time.delayedCall(t + NEXT_SONG_DELAY_MS, () => {
-      for (const f of this.friends) this.tweens.add({ targets: f, y: H + 100, duration: 350, ease: 'Back.easeIn', onComplete: () => f.destroy() });
-      this.friends = [];
-      songIndex = (songIndex + 1) % SONGS.length;
-      this.startSong();
-    });
+    // Then the song cards come back so she can pick again (the next song gently pulses).
+    this.playback.push(this.time.delayedCall(t + BACK_TO_PICKER_MS, () => this.showPicker()));
   }
 }
