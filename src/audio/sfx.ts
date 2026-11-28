@@ -308,3 +308,25 @@ export function chop(): void {
   src.stop(t + 0.12);
   tone('sine', [[0, 180], [0.08, 70]], 0.12, 0.25, 'chopThump');
 }
+
+/** Taco claps his flippers: a soft double "clap". */
+export function clap(): void {
+  const ac = ready('clap', 120);
+  if (!ac) return;
+  const t0 = ac.currentTime;
+  for (const dt of [0, 0.03]) {
+    const t = t0 + dt;
+    const src = ac.createBufferSource();
+    src.buffer = noise(ac, 0.08);
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1400;
+    bp.Q.value = 1.1;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.35, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    src.connect(bp).connect(g).connect(ac.destination);
+    src.start(t);
+    src.stop(t + 0.08);
+  }
+}

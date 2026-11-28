@@ -9,6 +9,9 @@ import { W, H, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, 
 //     what the recipe card shows. Wrong ones bounce off her head; spiders make her dizzy.
 //  2. COOK: when the card is full, make the meal step by step by dragging a finger along
 //     dotted lines (a glowing star leads the way): stir the rice, chop, spread, roll, slice…
+//     Besides sushi there's pizza (roll the dough, swirl the sauce, sprinkle cheese, bake, cut),
+//     fries & nuggets (chop, shake the fryer, shape nuggets, squiggle ketchup) and
+//     mac & cheese (boil, grate, pour the milk, stir).
 //     Wandering off the line just pauses — there's no timer and nothing to get wrong.
 // The finished meal goes on the plate, then it's back to catching.
 
@@ -19,7 +22,7 @@ const HINT_IDLE_MS = 5000; // no progress this long → the star shows the way
 const DROP_EVERY_MS = 1100;
 const SPIDER_EVERY_MS = 7000;
 
-type Meal = 'roll' | 'nigiri';
+type Meal = 'roll' | 'nigiri' | 'pizza' | 'fries' | 'mac';
 interface Recipe {
   name: string;
   items: string[];
@@ -35,8 +38,15 @@ export const RECIPES: Recipe[] = [
   { name: 'Cucumber Roll!', items: ['rice', 'nori', 'cucumber'], meal: 'roll', weight: 1 },
   { name: 'Rainbow Roll!', items: ['rice', 'salmon', 'avocado'], meal: 'roll', weight: 1 },
   { name: 'Salmon Nigiri!', items: ['rice', 'salmon', 'salmon'], meal: 'nigiri', weight: 1 },
+  // Her other favourites
+  { name: 'Pizza!', items: ['dough', 'tomato', 'cheese'], meal: 'pizza', weight: 4 },
+  { name: 'Fries & Nuggets!', items: ['potato', 'chicken', 'tomato'], meal: 'fries', weight: 4 },
+  { name: 'Mac & Cheese!', items: ['macaroni', 'cheese', 'milk'], meal: 'mac', weight: 4 },
 ];
-const INGREDIENTS = ['rice', 'nori', 'shrimp', 'salmon', 'avocado', 'cucumber'];
+// What falls from the sky: sushi things for sushi recipes, comfort-food things for the others.
+const SUSHI_ITEMS = ['rice', 'nori', 'shrimp', 'salmon', 'avocado', 'cucumber'];
+const COMFORT_ITEMS = ['dough', 'tomato', 'cheese', 'potato', 'chicken', 'macaroni', 'milk'];
+const isSushi = (m: Meal) => m === 'roll' || m === 'nigiri';
 const CAT_Y = H - 130;
 const FLOOR_Y = H - 40;
 const PLATE_X = 255; // plate of finished meals, top-left next to the home button
@@ -97,6 +107,24 @@ function circle(cx: number, cy: number, r: number, turns: number): V[] {
   });
 }
 const TWO_PI = Math.PI * 2;
+/** A spiral from radius r0 out to r1, starting at the top, clockwise. */
+function spiral(cx: number, cy: number, r0: number, r1: number, turns: number): V[] {
+  const n = Math.ceil((TWO_PI * r1 * turns) / 5);
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const a = -Math.PI / 2 + (TWO_PI * turns * i) / n;
+    const r = r0 + ((r1 - r0) * i) / n;
+    return V2(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+  });
+}
+/** A wavy line from x0 to x1 around height y. */
+function wave(x0: number, x1: number, y: number, amp: number, waves: number): V[] {
+  const n = Math.ceil(Math.abs(x1 - x0) / 4);
+  return Array.from({ length: n + 1 }, (_, i) => V2(x0 + ((x1 - x0) * i) / n, y + Math.sin((i / n) * waves * TWO_PI) * amp));
+}
+function mix(a: number, b: number, f: number): number {
+  const c = Phaser.Display.Color.Interpolate.ColorWithColor(Phaser.Display.Color.ValueToColor(a), Phaser.Display.Color.ValueToColor(b), 100, Phaser.Math.Clamp(f, 0, 1) * 100);
+  return Phaser.Display.Color.GetColor(c.r, c.g, c.b);
+}
 const wait = (scene: Phaser.Scene, ms: number) => new Promise<void>((res) => scene.time.delayedCall(ms, res));
 
 export class SushiCatScene extends Phaser.Scene {
@@ -231,7 +259,8 @@ export class SushiCatScene extends Phaser.Scene {
     if (this.phase !== 'catch' || this.slots.every((s) => s.filled)) return;
     const needed = this.slots.filter((s) => !s.filled).map((s) => s.key);
     // Mostly drop things we need, so it never feels stuck.
-    const key = needed.length && Math.random() < 0.65 ? Phaser.Utils.Array.GetRandom(needed) : Phaser.Utils.Array.GetRandom(INGREDIENTS);
+    const pool = isSushi(this.recipe.meal) ? SUSHI_ITEMS : COMFORT_ITEMS;
+    const key = needed.length && Math.random() < 0.65 ? Phaser.Utils.Array.GetRandom(needed) : Phaser.Utils.Array.GetRandom(pool);
     const it = this.items.create(Phaser.Math.Between(80, W - 80), -40, key) as Img;
     it.setBounce(0.55).setVelocity(Phaser.Math.Between(-80, 80), 0).setAngularVelocity(Phaser.Math.Between(-120, 120));
     it.setCollideWorldBounds(true);
@@ -328,6 +357,15 @@ export class SushiCatScene extends Phaser.Scene {
     this.tweens.add({ targets: this.board, alpha: 1, duration: 300 });
     await wait(this, 700);
 
+    let pieces: Phaser.GameObjects.Container[];
+    if (recipe.meal === 'pizza') pieces = await this.makePizza();
+    else if (recipe.meal === 'fries') pieces = await this.makeFries();
+    else if (recipe.meal === 'mac') pieces = await this.makeMac();
+    else pieces = await this.makeSushi(recipe);
+    await this.serve(pieces, recipe);
+  }
+
+  private async makeSushi(recipe: Recipe): Promise<Phaser.GameObjects.Container[]> {
     const fillings = [...new Set(recipe.items.filter((k) => k !== 'rice' && k !== 'nori'))];
     let pieces: Phaser.GameObjects.Container[];
     await this.stirRice();
@@ -341,7 +379,7 @@ export class SushiCatScene extends Phaser.Scene {
       await this.shapeRice();
       pieces = await this.topWithFish(fillings[0]);
     }
-    await this.serve(pieces, recipe);
+    return pieces;
   }
 
   // ---------- tracing a dotted line ----------
@@ -665,6 +703,247 @@ export class SushiCatScene extends Phaser.Scene {
     });
     await wait(this, 500);
     return pieces;
+  }
+
+  // ---------- pizza ----------
+
+  private async makePizza(): Promise<Phaser.GameObjects.Container[]> {
+    // Roll the dough out flat: back and forth with the rolling pin.
+    this.step('Roll!', SUSHI_LINES.rollDough);
+    const crust = this.onBoard(this.add.circle(BX, BY, 60, 0xf3d9a4).setStrokeStyle(8, 0xe0c08a));
+    await this.trace(polyline([[BX - 160, BY - 70], [BX + 160, BY - 35], [BX - 160, BY], [BX + 160, BY + 35], [BX - 160, BY + 70]]), {
+      tool: 'rollingPin',
+      onProgress: (f) => crust.setRadius(60 + f * 90),
+    });
+    // Swirl the sauce on, from the middle out.
+    this.step('Sauce!', SUSHI_LINES.sauce);
+    const sauce = this.onBoard(this.add.circle(BX, BY, 6, 0xd84315));
+    await this.trace(spiral(BX, BY, 8, 118, 2.2), { tool: 'spoon', toolOrigin: [0.5, 0.8], onProgress: (f) => sauce.setRadius(8 + f * 120) });
+    // Sprinkle cheese across it.
+    this.step('Cheese!', SUSHI_LINES.cheese);
+    const r = new Phaser.Math.RandomDataGenerator(['pizza']);
+    const bits = Array.from({ length: 80 }, () => {
+      const a = r.angle() * (Math.PI / 180);
+      const d = Math.sqrt(r.frac()) * 115;
+      const bit = this.onBoard(this.add.rectangle(BX + Math.cos(a) * d, BY + Math.sin(a) * d, 14, 6, 0xffe082).setAngle(r.angle()).setVisible(false));
+      return bit;
+    });
+    await this.trace(polyline([[BX - 120, BY - 90], [BX - 70, BY + 90], [BX - 20, BY - 90], [BX + 30, BY + 90], [BX + 80, BY - 90], [BX + 120, BY + 60]]), {
+      onProgress: (f) => {
+        for (const b of bits) if ((b.x - (BX - 125)) / 250 <= f) b.setVisible(true);
+      },
+    });
+    // Bake: round the oven, and it turns golden and melty.
+    this.step('Bake!', SUSHI_LINES.bake);
+    const glow = this.onBoard(this.add.circle(BX, BY, 175, 0xff7043, 0));
+    this.board!.sendToBack(glow);
+    this.board!.sendToBack(this.board!.list[1]); // keep the wood at the very back
+    await this.trace(circle(BX, BY, 175, 1), {
+      onProgress: (f) => {
+        crust.setFillStyle(mix(0xf3d9a4, 0xe8a24a, f)).setStrokeStyle(8, mix(0xe0c08a, 0xc97a2b, f));
+        glow.setFillStyle(0xff7043, 0.25 * Math.sin(f * Math.PI));
+        for (const b of bits) b.setFillStyle(mix(0xffe082, 0xffc107, f)).setSize(14 + f * 6, 6 + f * 4);
+        if (Math.random() < 0.08) this.puff(BX + Phaser.Math.Between(-120, 120), BY - 60);
+      },
+    });
+    floatText(this, BX, BY - 200, 'Yum!', 44, '#ffffff');
+    // Cut it into four slices.
+    this.step('Cut!', SUSHI_LINES.cutPizza);
+    const marks = this.onBoard(this.add.graphics());
+    await this.trace(line(BX, BY - 175, BX, BY + 175), { tool: 'knife', toolOrigin: [0.5, 1] });
+    chop();
+    marks.lineStyle(5, 0xffffff, 0.8).lineBetween(BX, BY - 150, BX, BY + 150);
+    await this.trace(line(BX - 175, BY, BX + 175, BY), { tool: 'knife', toolOrigin: [0.5, 1] });
+    chop();
+    this.clearBoard();
+    return [-1, 1].flatMap((sx) => [-1, 1].map((sy) => {
+      const piece = this.makePizzaSlice(BX + sx * 70, BY + sy * 70, Math.atan2(sy, sx)).setDepth(670).setScale(0);
+      this.tweens.add({ targets: piece, scale: 1.6, duration: 300, ease: 'Back.easeOut' });
+      return piece;
+    }));
+  }
+
+  // ---------- fries & nuggets ----------
+
+  private async makeFries(): Promise<Phaser.GameObjects.Container[]> {
+    await this.chopIt('potato');
+    // Shake the fryer basket: the fries go golden.
+    this.step('Fry!', SUSHI_LINES.fry);
+    const fryer = this.onBoard(this.add.graphics());
+    fryer.fillStyle(0x90a4ae).fillRoundedRect(BX - 190, BY - 40, 380, 190, 30);
+    fryer.fillStyle(0xffb74d).fillRoundedRect(BX - 170, BY - 20, 340, 150, 24);
+    const fries = Array.from({ length: 14 }, (_, i) =>
+      this.onBoard(this.add.rectangle(BX - 130 + i * 20, BY + 40 + (i % 3) * 12, 14, 90, 0xfff3c4).setAngle((i % 5) * 6 - 12)),
+    );
+    await this.trace(wave(BX - 170, BX + 170, BY - 90, 40, 3), {
+      onProgress: (f) => {
+        for (const fr of fries) fr.setFillStyle(mix(0xfff3c4, 0xffb300, f));
+        if (Math.random() < 0.15) {
+          pop();
+          this.puff(BX + Phaser.Math.Between(-150, 150), BY - 30);
+        }
+      },
+    });
+    this.clearBoard();
+    // Squish the chicken into nuggets.
+    this.step('Nuggets!', SUSHI_LINES.nuggets);
+    const chicken = this.onBoard(this.add.image(BX, BY, 'chicken').setScale(3));
+    await this.trace(circle(BX, BY, 110, 1), {
+      onProgress: (f) => {
+        chicken.setScale(3 - f * 0.8, 3 + Math.sin(f * 12) * 0.15);
+        chicken.setTint(mix(0xffffff, 0xffc46b, f));
+      },
+    });
+    chicken.setVisible(false);
+    [-90, 0, 90].forEach((dx, i) => {
+      const n = this.onBoard(this.add.ellipse(BX + dx, BY + (i % 2) * 20, 70, 54, 0xe0a040).setStrokeStyle(4, 0xc27c1e)).setScale(0);
+      this.tweens.add({ targets: n, scale: 1, duration: 250, delay: i * 90, ease: 'Back.easeOut' });
+    });
+    pop();
+    await wait(this, 600);
+    this.clearBoard();
+    // Squiggle ketchup over the fries.
+    this.step('Ketchup!', SUSHI_LINES.ketchup);
+    const pile = this.onBoard(this.add.graphics());
+    pile.fillStyle(0xe53935).fillRoundedRect(BX - 120, BY + 10, 240, 140, 20);
+    pile.fillStyle(0xffffff).fillRect(BX - 120, BY + 40, 240, 14);
+    for (let i = 0; i < 12; i++) pile.fillStyle(0xffb300).fillRect(BX - 110 + i * 19, BY - 70 + (i % 3) * 14, 14, 90);
+    const ketchup = this.onBoard(this.add.graphics());
+    const path = wave(BX - 140, BX + 140, BY - 50, 26, 3.5);
+    await this.trace(path, {
+      onProgress: (f) => {
+        ketchup.clear().lineStyle(14, 0xc62828);
+        ketchup.strokePoints(path.slice(0, Math.max(2, Math.floor(path.length * f))));
+      },
+    });
+    this.clearBoard();
+    const cone = this.makeFriesCone(BX - 90, BY).setDepth(670).setScale(0);
+    const n1 = this.makeNugget(BX + 70, BY + 30).setDepth(670).setScale(0);
+    const n2 = this.makeNugget(BX + 140, BY - 10).setDepth(670).setScale(0);
+    this.tweens.add({ targets: [cone, n1, n2], scale: 1.6, duration: 300, ease: 'Back.easeOut' });
+    return [cone, n1, n2];
+  }
+
+  // ---------- mac & cheese ----------
+
+  private async makeMac(): Promise<Phaser.GameObjects.Container[]> {
+    // Boil the pasta: stir the pot.
+    this.step('Boil!', SUSHI_LINES.boil);
+    const pot = this.onBoard(this.add.graphics());
+    pot.fillStyle(0x546e7a).fillRoundedRect(BX - 215, BY - 22, 60, 44, 12).fillRoundedRect(BX + 155, BY - 22, 60, 44, 12);
+    pot.fillStyle(0x90a4ae).fillCircle(BX, BY, 170);
+    pot.fillStyle(0x607d8b).fillCircle(BX, BY, 150);
+    const inside = this.onBoard(this.add.circle(BX, BY, 140, 0x81d4fa));
+    const pasta = this.onBoard(this.add.graphics()).setAlpha(0);
+    const r = new Phaser.Math.RandomDataGenerator(['mac']);
+    for (let i = 0; i < 40; i++) {
+      const a = r.angle() * (Math.PI / 180);
+      const d = Math.sqrt(r.frac()) * 120;
+      const x = BX + Math.cos(a) * d;
+      const y = BY + Math.sin(a) * d;
+      const start = r.frac() * TWO_PI;
+      pasta.lineStyle(7, 0xffd54f).beginPath().arc(x, y, 8, start, start + Math.PI * 1.2).strokePath();
+    }
+    let bubbleAt = 0;
+    await this.trace(circle(BX, BY, 85, 1.25), {
+      tool: 'spoon',
+      toolOrigin: [0.5, 0.8],
+      onProgress: (f) => {
+        inside.setFillStyle(mix(0x81d4fa, 0xfff8e1, f));
+        pasta.setAlpha(f);
+        if (f - bubbleAt > 0.1) {
+          bubbleAt = f;
+          pop();
+          this.puff(BX + Phaser.Math.Between(-100, 100), BY + Phaser.Math.Between(-100, 100));
+        }
+      },
+    });
+    // Grate the cheese: up and down, and a pile of cheese grows.
+    this.step('Grate!', SUSHI_LINES.grate);
+    pot.setVisible(false);
+    inside.setVisible(false);
+    pasta.setVisible(false);
+    const block = this.onBoard(this.add.image(BX, BY - 40, 'cheese').setScale(3.2));
+    const shreds = Array.from({ length: 50 }, (_, i) =>
+      this.onBoard(this.add.rectangle(BX + Phaser.Math.Between(-120, 120), BY + 150 - Phaser.Math.Between(0, 50), 12, 5, 0xffca28).setAngle(i * 37).setVisible(false)),
+    );
+    await this.trace(polyline([[BX - 90, BY - 130], [BX - 45, BY + 90], [BX, BY - 130], [BX + 45, BY + 90], [BX + 90, BY - 130]]), {
+      onProgress: (f) => {
+        block.setScale(3.2, 3.2 * (1 - f * 0.6));
+        shreds.forEach((sh, i) => sh.setVisible(i / shreds.length <= f));
+        if (Math.random() < 0.1) swish();
+      },
+    });
+    block.setVisible(false);
+    for (const sh of shreds) sh.setVisible(false);
+    // Pour the milk in.
+    this.step('Pour!', SUSHI_LINES.pour);
+    pot.setVisible(true);
+    inside.setVisible(true).setFillStyle(0xfff3c4);
+    pasta.setVisible(true);
+    const carton = this.onBoard(this.add.image(BX - 230, BY - 150, 'milk').setScale(2.2).setAngle(30));
+    const stream = this.onBoard(this.add.graphics());
+    await this.trace(line(BX - 200, BY - 120, BX, BY), {
+      onProgress: (f) => {
+        stream.clear().lineStyle(14, 0xffffff, 0.95).lineBetween(BX - 200, BY - 120, BX - 200 + 200 * f, BY - 120 + 120 * f);
+        inside.setFillStyle(mix(0xfff3c4, 0xffffff, f * 0.6));
+        carton.setAngle(30 + f * 60);
+      },
+    });
+    stream.clear();
+    carton.setVisible(false);
+    // Stir it all up into cheesy mac.
+    this.step('Stir!', SUSHI_LINES.stirMac);
+    await this.trace(spiral(BX, BY, 30, 110, 1.8), {
+      tool: 'spoon',
+      toolOrigin: [0.5, 0.8],
+      onProgress: (f) => inside.setFillStyle(mix(0xfff8e1, 0xffb300, f)),
+    });
+    floatText(this, BX, BY - 200, 'Cheesy!', 44, '#ffffff');
+    await wait(this, 500);
+    this.clearBoard();
+    return [-90, 90].map((dx) => {
+      const bowl = this.makeMacBowl(BX + dx, BY).setDepth(670).setScale(0);
+      this.tweens.add({ targets: bowl, scale: 1.7, duration: 300, ease: 'Back.easeOut' });
+      return bowl;
+    });
+  }
+
+  // ---------- finished food for the plate ----------
+
+  private makePizzaSlice(x: number, y: number, angle: number): Phaser.GameObjects.Container {
+    const g = this.add.graphics();
+    g.fillStyle(0xe8a24a).fillTriangle(0, 30, -28, -26, 28, -26);
+    g.fillStyle(0xc97a2b).fillRoundedRect(-30, -32, 60, 10, 5);
+    g.fillStyle(0xffc107).fillTriangle(0, 22, -21, -20, 21, -20);
+    g.fillStyle(0xd84315).fillCircle(-6, -8, 5).fillCircle(8, -12, 4).fillCircle(1, 8, 4);
+    return this.add.container(x, y, [g]).setRotation(angle + Math.PI / 2);
+  }
+
+  private makeFriesCone(x: number, y: number): Phaser.GameObjects.Container {
+    const g = this.add.graphics();
+    for (let i = 0; i < 6; i++) g.fillStyle(0xffb300).fillRect(-20 + i * 7, -34 + (i % 2) * 6, 6, 34);
+    g.fillStyle(0xe53935).fillPoints([V2(-24, -8), V2(24, -8), V2(14, 30), V2(-14, 30)], true);
+    g.fillStyle(0xffffff).fillRect(-20, 2, 40, 5);
+    return this.add.container(x, y, [g]);
+  }
+
+  private makeNugget(x: number, y: number): Phaser.GameObjects.Container {
+    const g = this.add.graphics();
+    g.fillStyle(0xe0a040).fillEllipse(0, 0, 34, 26);
+    g.lineStyle(3, 0xc27c1e).strokeEllipse(0, 0, 34, 26);
+    g.fillStyle(0xf5c26b).fillCircle(-6, -4, 3).fillCircle(6, 3, 2);
+    return this.add.container(x, y, [g]);
+  }
+
+  private makeMacBowl(x: number, y: number): Phaser.GameObjects.Container {
+    const g = this.add.graphics();
+    g.fillStyle(0xffb300).fillEllipse(0, -4, 56, 22);
+    g.lineStyle(4, 0xffd54f);
+    for (const [px, py] of [[-14, -6], [2, -9], [14, -4], [-4, -1]]) g.beginPath().arc(px, py, 5, 0, Math.PI * 1.2).strokePath();
+    g.fillStyle(0x42a5f5).beginPath().arc(0, -2, 30, 0, Math.PI).closePath().fillPath();
+    g.fillStyle(0xffffff, 0.4).fillRect(-18, 6, 10, 4);
+    return this.add.container(x, y, [g]);
   }
 
   /** All done! Show it off, one piece goes on the plate, then back to catching. */

@@ -23,7 +23,7 @@ Menu (pick a friend)
  ├── Dumpling's Dive                                    — side-scrolling swim with paths
  ├── Sushi-cat's Sushi Shop                             — catch, then cook (trace dotted lines)
  ├── Mani the Music Moose's Keyboard                    — falling-notes music game
- ├── Floyd's Cave Paintings                             — type the word, then paint
+ ├── Floyd's Cave Paintings                             — paint, then spell what you painted
  └── Taco's Dance Floor                                 — copy the dance (memory game)
 ```
 
@@ -47,14 +47,15 @@ villains showing up as silly cameos everywhere.
 | Holes | Kitty says "Jump!" before each one. Falling in: Kitty catches her and pops her onto the next ground. |
 | Kitty Cat | Runs along Boing-Boing's exact path a moment behind (even round loops). Warns about baddies (and plays their sound), sometimes **shoos** them away, points "This way!" if she stands still for a while. |
 
-**Endless levels.** Levels 1 (Meadow Hills) and 2 (Sunset Valley) are hand-built; from level 3 on,
-each level is generated from building blocks — *hills*, *halfpipe* (boost dip), *rampGap* (ramp
-launch over a hole), *loop*, *highRoute* (mushroom + platforms over rolling ground), *hops*
-(platforms over a hole), *critters* (snake + spider), *fling* (tilted mushroom) — seeded by the level
-number, so each level is always the same and they never run out. 3 blocks at level 3, growing to 5
-(about 15–30 seconds each). Backgrounds cycle: Meadow, Sunset, Forest, Candy Land, Snowy, Desert,
-Autumn, Starry Night. "Level N!" shows at the start; her level is remembered on the device.
-Finishing a level → **trace a word** (see below) → the next level.
+**10 levels.** Levels 1 (Meadow Hills) and 2 (Sunset Valley) are hand-built; levels 3–10 are
+generated from building blocks — *hills*, *halfpipe* (boost dip), *rampGap* (ramp launch over a hole),
+*loop*, *highRoute* (mushroom + platforms over rolling ground), *hops* (platforms over a hole),
+*critters* (snake + spider), *fling* (tilted mushroom) — seeded by the level number, so each level is
+always the same, and they keep adding blocks until they're **as long as levels 1–2** (`GEN_LENGTH`).
+Backgrounds cycle: Meadow, Sunset, Forest, Candy Land, Snowy, Desert, Autumn, Starry Night.
+"Level N!" with a row of 10 progress dots shows at the start; her level is remembered on the device.
+Finishing a level → **trace a word** (see below) → the next level. After level 10: "All 10 levels!"
+party, then back to level 1 (`LEVEL_COUNT` in `game/progress.ts`).
 
 **Levels** are data (`LevelSpec`) at the top of `BoingBoingScene.ts`: ground pieces made of points
 (smooth hills between them, or `'lin'` for a straight ramp), platforms, springs, boost pads, loops,
@@ -83,11 +84,12 @@ collectible acorns that unlock hats, a bubble shield, Kitty riding on Boing-Boin
 | Baddies | Green **sea-snakes** (hiss when they appear) bob in open water, never blocking the only way through. Bumping one = blink + nudge, nothing lost. |
 | Missing a ring | Nothing happens. |
 
-**Endless levels.** Levels 1 (Coral Reef) and 2 (Sunken Cave) are hand-built; from level 3 on,
-levels are generated from blocks — *wave* (wavy rings), *split* (rock: rings up top, shrimp below),
-*triple* (three paths), *cave*, *dunes*, *leap* (rings in the air), *snake* — seeded by the level
-number, 3 growing to 5 blocks (about 25–35 seconds). Themes cycle: Tropical, Deep Blue, Kelp Forest,
-Sunset Sea, Arctic, Glow Night. Opening the chest → **trace a word** → the next level.
+**10 levels.** Levels 1 (Coral Reef) and 2 (Sunken Cave) are hand-built; levels 3–10 are generated
+from blocks — *wave* (wavy rings), *split* (rock: rings up top, shrimp below), *triple* (three paths),
+*cave*, *dunes*, *leap* (rings in the air), *snake* — seeded by the level number, and as long as
+levels 1–2 (`GEN_LENGTH`; about 45 seconds). Themes cycle: Tropical, Deep Blue, Kelp Forest,
+Sunset Sea, Arctic, Glow Night. Opening the chest → **trace a word** → the next level; after level 10,
+an "All 10 levels!" party and back to level 1.
 
 **Levels** are data (`DiveLevel`) at the top of `DumplingScene.ts`: sand `floor` points, `caves` (rock
 ceilings), `islands` (`[x, top, bottom]` points), ring trails (straight or wavy), shrimp and snakes, plus
@@ -129,6 +131,15 @@ drags*:
 
 **Rolls** (Shrimp Roll, Shrimp & Avocado, Salmon, Cucumber, Rainbow): Stir → Chop → Spread → Roll → Cut.
 **Nigiri** (Shrimp Nigiri, Salmon Nigiri): Stir → Chop → Shape → On top.
+**Pizza** (dough, tomato, cheese): Roll the dough (back and forth with a rolling pin) → Sauce (a spiral
+from the middle out) → Cheese (zigzag sprinkle) → Bake (round the oven; it turns golden) → Cut (two lines).
+**Fries & Nuggets** (potato, chicken, tomato): Chop the potato → Fry (wavy shake; fries turn golden) →
+Nuggets (circle the chicken; it pops into nuggets) → Ketchup (a wavy squiggle).
+**Mac & Cheese** (macaroni, cheese, milk): Boil (stir) → Grate (up and down; a cheese pile grows) →
+Pour the milk (a line from the carton) → Stir (a spiral; it goes cheesy orange).
+
+Sushi recipes drop sushi ingredients; the comfort-food ones drop dough, tomato, cheese, potato,
+chicken, macaroni and milk. Pizza, Fries & Nuggets and Mac & Cheese are weighted as favourites.
 
 **No failing:** wandering off the line just pauses (it follows the closest point within 90px, a bit
 ahead of her progress); no timer; each line needs its own finger press; after 5s without progress a
@@ -145,25 +156,30 @@ where it rains shrimp, frying tempura, decorating the plate.
 | | |
 |---|---|
 | Pick a song | Big **picture cards**, one per song (bun, lamb, star, bell, sun) — no reading needed. Tapping one plays a peek of the tune, then it starts. Finished songs get a gold star; the next one gently pulses. The ♪ button next to 🏠 brings the cards back any time. |
-| Control | **Tap a key** — six big rainbow keys (C D E F G A) along the bottom. Tapping anywhere in a lane counts. A S D F G H or 1–6 on a computer. |
+| Control | **Tap a key** — eight big rainbow keys (C D E F G A B C, middle C to the C above) along the bottom. Tapping anywhere in a lane counts. A S D F G H J K or 1–8 on a computer. |
 | Play | Coloured notes fall down the lanes onto rings above the keys. Tap the matching colour as a note reaches its ring and it plays. |
 | Never fail | If she isn't ready, the note **waits** on its ring, the key glows and the ring pulses; after a few seconds Mani says "This one!". The song moves at her pace. |
 | Wrong key | Just plays that note (it's also a toy piano). Nothing is lost. |
 | In time | Notes keep flowing with the song's real rhythm; every 5 in a row → "Groovy!" |
 | End of song | Confetti, Boing-Boing & Kitty pop up to cheer, Mani **plays the whole song back** ("You played this!"), then the song cards come back. |
-| Songs | Hot Cross Buns, Mary Had a Little Lamb, Twinkle Twinkle Little Star, Frère Jacques, Ode to Joy — all public domain. Written as note names in `SONGS` at the top of `MusicMooseScene.ts` (e.g. `"C C G G A A G2"`, `.5` = half beat). |
+| Songs | 12, all public domain, on a 4×3 grid of picture cards: Hot Cross Buns, Mary Had a Little Lamb, Twinkle Twinkle Little Star, Frère Jacques, London Bridge, Old MacDonald, Row Row Row Your Boat, Jingle Bells, Ode to Joy (Beethoven), Lullaby (Brahms), Morning Mood (Grieg), Minuet in G (Bach) — the classical ones simplified to fit eight keys. Written as note names in `SONGS` at the top of `MusicMooseScene.ts` (e.g. `"C C G G A A G2"`, `c` = high C, `.5` = half beat). |
 
 To add a song: add a line to `SONGS` with a title, notes, a card colour and an `icon` texture (draw one in `textures.ts`).
 
 **Ideas:** animal-sound instrument modes (moo-piano!), a drum backing beat,
 recording her own tune and playing it back, Mani's friends as a band.
 
-## 5. Floyd's Cave Paintings — type the word, then paint
+## 5. Floyd's Cave Paintings — paint, then spell what you painted
 
-Floyd the pterodactyl makes cave paintings. Early reading first, then painting. **No voices** —
-reading is taught by matching letter shapes.
+Floyd the pterodactyl makes cave paintings. Painting first; then she spells what she painted.
+**No voices** — reading is taught by matching letter shapes.
 
-**1. Type the word** — three flash cards, one at a time (three dots at the top show progress).
+**1. Pick one to paint** — three pictures (no words yet); tap one and Floyd flies to it.
+
+**2. Paint** — the painting is a charcoal outline on a rock slab (see the table below).
+
+**3. Spell it** — when she taps the green ✓ (or finishes paint-by-numbers), a card shows the picture
+with its word:
 
 | | |
 |---|---|
@@ -172,18 +188,17 @@ reading is taught by matching letter shapes.
 | Typing | Tap the letters in order to fill the boxes. The **next letter to find glows orange and is underlined** in the word; typed letters turn green. Repeated letters (the two E's in TREE) use the same key twice. |
 | Wrong key | A little wobble and the needed letter glows again. Nothing is lost. |
 | Stuck | After 5s without a right letter, the right key gently pulses. |
-| Word done | Boxes turn green and bounce, a dot fills, then the next card. |
+| Word done | Boxes turn green and bounce, then it's back to the painting — and now its **word is written underneath it**. |
 
-**2. Pick one to paint** — the three pictures with their words; tap one and Floyd flies to it.
-
-**3. Paint** — the painting is a charcoal outline on a rock slab, with its **word written underneath**.
+**Painting:**
 
 | | |
 |---|---|
 | 🖌 Free paint | 9 colour pots; drag a finger to paint anywhere on the slab. |
-| 123 Paint by numbers | Pots show big numbers. Tap an area with the matching number to fill it. Wrong number → that area's number pops up and the right pot bounces. Small areas forgive near misses. Finishing → celebration and the word lights up letter by letter. |
+| 123 Paint by numbers | Pots show big numbers. Tap an area with the matching number to fill it. Wrong number → that area's number pops up and the right pot bounces. Small areas forgive near misses. Finishing → celebration, then the spelling card. |
+| ✓ Done | Spell what you painted (shown until it's spelled). |
 | ◀ ▶ | Floyd flies between paintings. |
-| Cards button | A new round of three words; their paintings are added further along the cave — nothing is erased. |
+| Cards button | A new round of three pictures; their paintings are added further along the cave — nothing is erased. |
 
 **Pictures** live in `PICTURES` at the top of `ArtScene.ts`: CAR, SUN, FISH, CAT, TREE, BOAT, STAR, HOUSE.
 Each is a list of simple shapes (polygon/circle/ellipse/rect) in a 400×300 box with a number, plus
@@ -195,18 +210,19 @@ a gallery of saved paintings, Floyd's friends visiting the cave.
 
 ## 6. Taco's Dance Floor — copy the dance
 
-A very simple memory game ("Simon says", with penguins). **Taco** (red scarf) dances; her penguin
+A very simple matching game ("Simon says", with penguins). **Taco** (red scarf) dances; her penguin
 **Peso** (blue neckerchief) copies him.
 
 | | |
 |---|---|
 | Control | **Tap a picture button.** Four big buttons along the bottom, each showing Peso in a pose with its own colour and note: **Hooray** (flippers up, pink), **Wings** (flippers out, yellow), **Disco** (one flipper up, blue), **Squat** (green). |
-| Taco's turn | He strikes his poses one at a time; each plays its note, flashes the floor in its colour and lights up its button. |
-| Her turn | Tap the buttons in the same order; Peso does each pose. Dots at the top fill in as she goes. |
+| Taco's turn | He strikes his poses one at a time; each plays its note, flashes the floor in its colour, lights up its button, and **adds a picture tile of the pose to the strip at the top**. |
+| Her turn | The strip **stays up**, so she just matches it: tap the buttons in the same order; Peso does each pose. The tile she's on glows; done tiles get a ✓. |
 | Rounds | The dance starts with 1 move and grows by one each round, up to 4 (`MAX_STEPS`); after that each round is a fresh 4-move dance. |
 | Wrong move | Peso wobbles ("Oops-a-daisy!"), Taco shows the right move again, and she carries on from the same spot. Nothing is lost. |
 | Stuck | After 6s without a tap, the right button gently pulses. |
 | Dance done | Both penguins dance a little party together; a star on the counter. |
+| Freestyle! | After a 4-move dance Taco shouts **"Freestyle!"**: for 9 seconds (`FREESTYLE_MS`, a shrinking rainbow bar) whatever she taps, **both** penguins dance. Then Taco claps his flippers and they go back to matching. |
 
 Tunables at the top of `DanceScene.ts`: `START_STEPS`, `MAX_STEPS`, `SHOW_HOLD_MS`, and
 `LIGHT_BUTTONS_WHILE_SHOWING` (turn off to make it a real memory challenge — buttons don't light while Taco dances).

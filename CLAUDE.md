@@ -58,9 +58,9 @@ src/
     MenuScene.ts          Pick-a-friend screen (2 rows of 3 cards)
     BoingBoingScene.ts    Speedy explorable platformer (hills, loops, springs, 2 levels) with Kitty Cat
     DumplingScene.ts      Dumpling's Dive: scrolling seas with rock paths, coral blast, water rings (2 levels)
-    SushiCatScene.ts      Catch ingredients, then cook them by tracing dotted lines (stir, chop, roll…)
+    SushiCatScene.ts      Catch ingredients, then cook by tracing dotted lines (sushi, pizza, fries, mac & cheese)
     MusicMooseScene.ts    Mani the Music Moose: falling notes onto a rainbow keyboard; notes wait for her
-    ArtScene.ts           Floyd's Cave Paintings: type words on a little keyboard (early reading), then paint
+    ArtScene.ts           Floyd's Cave Paintings: paint, then type the word for it on a little keyboard
     DanceScene.ts         Taco's Dance Floor: copy Taco's dance moves with Peso (memory game)
     TraceScene.ts         "Trace the word" between levels (shared by Boing-Boing and Dumpling)
 docs/                     Design docs — read GAME_DESIGN.md and CHARACTERS.md before gameplay work
@@ -92,8 +92,9 @@ public/                   Static files (manifest, icon, future assets/)
   (`Terrain.sample(x)` → height + slope), so she can run up/down hills, keep momentum and ride loops.
   Levels are plain data (`LevelSpec`) at the top of `BoingBoingScene.ts` — add points/platforms/springs there.
   Loops need flat ground ~240px before and ~360px after the entry x.
-- **Endless levels:** Boing-Boing and Dumpling levels 1–2 are hand-built; level 3+ come from
-  `generateLevel(n)` / `generateDive(n)` — building blocks seeded by the level number, themes cycling.
+- **Levels:** Boing-Boing and Dumpling have 10 levels each (`LEVEL_COUNT`, game/progress.ts). 1–2 are
+  hand-built; 3–10 come from `generateLevel(n)` / `generateDive(n)` — building blocks seeded by the
+  level number, added until the level is as long as 1–2 (`GEN_LENGTH`), themes cycling.
   When adding a block, keep its rules (Dumpling: ≥110px open water; Boing: holes ≤250px, loops on
   flat ground). A level ends → `scene.launch('Trace', …)` + `scene.pause()`; Trace restarts the game.
 - Dumpling's scene also has its own physics (no Arcade): the sea is `DiveLevel` data — sand curve, cave
