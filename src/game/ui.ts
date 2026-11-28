@@ -39,6 +39,26 @@ export function addMuteButton(scene: Phaser.Scene): void {
   });
 }
 
+/**
+ * Make a character blink every few seconds by swapping to its "<key>Blink" frame.
+ * Does nothing if that frame doesn't exist (e.g. real art without a blink frame).
+ */
+export function addBlinking(scene: Phaser.Scene, img: Phaser.GameObjects.Image): void {
+  const base = img.texture.key;
+  const closed = `${base}Blink`;
+  if (!scene.textures.exists(closed)) return;
+  const next = () =>
+    scene.time.delayedCall(Phaser.Math.Between(1800, 4500), () => {
+      if (!img.active) return;
+      if (img.texture.key === base) {
+        img.setTexture(closed);
+        scene.time.delayedCall(140, () => img.active && img.texture.key === closed && img.setTexture(base));
+      }
+      next();
+    });
+  next();
+}
+
 /** Score counter pinned to the top-right: an icon and a number. */
 export function addCounter(scene: Phaser.Scene, icon: string, iconScale = 1): (n: number) => void {
   scene.add.image(W - 150, 56, icon).setScale(iconScale).setScrollFactor(0).setDepth(1000);

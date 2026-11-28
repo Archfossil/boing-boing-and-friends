@@ -18,14 +18,14 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 - ✅ **Mute button** on the menu (big speaker icon, remembered in localStorage)
 - **Phone playtest pass**: touch target sizes, safe areas/notches, performance on an older phone
 
-## Phase 2 — Make it feel amazing (juice)
-- Character animations: idle bob, blink, jump squash, happy spin (tweens or spritesheets)
+## ✅ Phase 2 — Make it feel amazing (juice)
+- ✅ Character animations: idle bob, blink, jump squash, happy spin (tweens or spritesheets)
 - ✅ Boing-Boing: dust puffs on landing, springy mushroom pads, parallax layers
 - ✅ Kitty Cat: walk/hop animation, celebrates with Boing-Boing at milestones, more lines
 - ✅ Dumpling: surface splash & flip jump, bubble trail, rings with front/back halves (swim *through*)
 - ✅ Sushi-cat: roll-making animation (rice spread → roll up → slice), plate of finished rolls
-- Background music loops (CC0 or homemade), quiet by default
-- Menu: characters wave/react when tapped
+- ✅ Background music loops (CC0 or homemade), quiet by default — composed in code in `src/audio/music.ts`
+- ✅ Menu: characters wave/react when tapped
 
 ## Phase 3 — Her real friends
 - Replace placeholder art with art based on photos of the real stuffed animals (see ART_AND_AUDIO.md)

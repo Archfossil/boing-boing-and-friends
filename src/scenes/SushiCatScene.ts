@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { pop, bonk, skitter, yay } from '../audio/sfx';
 import { COLORS } from '../game/characters';
-import { W, H, addHomeButton, addCounter, floatText, sparkleBurst, gradientBackground, textStyle } from '../game/ui';
+import { playMusic } from '../audio/music';
+import { W, H, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, gradientBackground, textStyle } from '../game/ui';
 
 // Sushi-cat's kitchen. Ingredients tumble from the sky (real bouncy physics).
 // Slide your finger to move Sushi-cat. Catch what the recipe card shows to
@@ -104,6 +105,10 @@ export class SushiCatScene extends Phaser.Scene {
     this.time.addEvent({ delay: 7000, loop: true, callback: () => this.dropSpider() });
 
     addHomeButton(this);
+    addBlinking(this, this.cat);
+    playMusic('sushi');
+    // Idle "breathing" so she never looks frozen.
+    this.tweens.add({ targets: this.cat, scaleY: 1.04, scaleX: 0.97, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.setScore = addCounter(this, 'roll', 0.7);
     floatText(this, W / 2, H / 2, 'Slide to catch!', 52);
   }

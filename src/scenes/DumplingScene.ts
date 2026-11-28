@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { ding, hiss, bonk, swish, splash, yay, pop } from '../audio/sfx';
 import { pick } from '../game/characters';
-import { W, H, addHomeButton, addCounter, floatText, sparkleBurst, gradientBackground } from '../game/ui';
+import { playMusic } from '../audio/music';
+import { W, H, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, gradientBackground } from '../game/ui';
 
 // Underwater swimming. Dumpling stays on the left; the sea scrolls past.
 // Hold anywhere = swim up, let go = gently sink (buoyancy). Swim through rings!
@@ -125,6 +126,8 @@ export class DumplingScene extends Phaser.Scene {
     this.spawnWave();
 
     addHomeButton(this);
+    addBlinking(this, this.dumpling);
+    playMusic('dumpling');
     this.setScore = addCounter(this, 'ring', 0.5);
     floatText(this, W / 2, H / 2, 'Hold to swim up!', 52);
   }

@@ -241,6 +241,22 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
   }],
 };
 
+// Blinking: for each hero, the skin color around the eyes and where the eyes are.
+// makeTextures also makes a "<key>Blink" frame with the eyes closed.
+const BLINKS: Record<string, { skin: number; eyes: [number, number, number][] }> = {
+  boing: { skin: COLORS.boingPink, eyes: [[44, 50, 6], [66, 50, 6]] },
+  kitty: { skin: COLORS.kittyBlue, eyes: [[32, 42, 5], [52, 42, 5]] },
+  dumpling: { skin: COLORS.dumplingCyan, eyes: [[106, 36, 5]] },
+  sushi: { skin: COLORS.sushiOrange, eyes: [[28, 38, 5], [52, 38, 5]] },
+};
+
+function closedEyes(g: G, skin: number, eyes: [number, number, number][]) {
+  for (const [x, y, r] of eyes) {
+    g.fillStyle(skin).fillCircle(x, y, r + 2);
+    g.lineStyle(2.5, COLORS.ink).beginPath().arc(x, y - r * 0.4, r, 0.35, Math.PI - 0.35).strokePath(); // a happy "u"
+  }
+}
+
 export function makeTextures(scene: Phaser.Scene): void {
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
   for (const [key, [w, h, draw]] of Object.entries(draws)) {
@@ -248,6 +264,12 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.clear();
     draw(g);
     g.generateTexture(key, w, h);
+    // Only placeholder art gets a blink frame; real art can bring its own later.
+    const blink = BLINKS[key];
+    if (blink && !scene.textures.exists(`${key}Blink`)) {
+      closedEyes(g, blink.skin, blink.eyes);
+      g.generateTexture(`${key}Blink`, w, h);
+    }
   }
   g.destroy();
 }

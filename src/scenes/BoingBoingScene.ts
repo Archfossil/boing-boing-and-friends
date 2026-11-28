@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { boing, bigBoing, ding, hiss, skitter, bonk, yay } from '../audio/sfx';
 import { KITTY_LINES, pick } from '../game/characters';
-import { W, H, addHomeButton, addCounter, floatText, sparkleBurst, SpeechBubble, gradientBackground } from '../game/ui';
+import { playMusic } from '../audio/music';
+import { W, H, addHomeButton, addCounter, addBlinking, floatText, sparkleBurst, SpeechBubble, gradientBackground } from '../game/ui';
 
 // Endless, gentle platformer. Boing-Boing runs on her own; one tap = jump,
 // a second tap in the air = double jump. There is no "game over": falling or
@@ -121,6 +122,9 @@ export class BoingBoingScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-UP', () => this.jump());
 
     addHomeButton(this);
+    addBlinking(this, this.playerArt);
+    addBlinking(this, this.kitty);
+    playMusic('boing');
     this.setScore = addCounter(this, 'heart');
     this.time.delayedCall(600, () => this.bubble.say('Tap to jump, Boing-Boing!', 2500));
   }

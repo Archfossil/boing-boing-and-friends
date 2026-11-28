@@ -34,7 +34,8 @@ export function isMuted(): boolean {
   return muted;
 }
 
-function audio(): AudioContext | null {
+/** The shared audio context (music.ts uses it too). Null if the browser has no Web Audio. */
+export function audio(): AudioContext | null {
   if (!ctx) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
