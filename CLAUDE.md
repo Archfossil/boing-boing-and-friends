@@ -45,7 +45,8 @@ for (let i = 0; i < 600; i++) game.step(T += 16.67, 16.67)   // fast-forward 10s
 ```
 src/
   main.ts                 Phaser game config + scene list
-  audio/sfx.ts            ALL sounds, synthesized with Web Audio (hiss, skitter, boing, ding, ...)
+  audio/sfx.ts            ALL sound effects, synthesized with Web Audio (hiss, skitter, boing, ding, ...)
+  audio/music.ts          Background tunes composed in code; each scene calls playMusic(<theme>) in create()
   game/characters.ts      Cast, colors, Kitty Cat's lines — single source of truth
   game/textures.ts        Placeholder art drawn in code, keyed by texture name
   game/ui.ts              Shared UI: home button, counter, speech bubble, sparkles, text styles
@@ -68,6 +69,7 @@ public/                   Static files (manifest, icon, future assets/)
 - **Sound contract:** call the named functions in `audio/sfx.ts` (`hiss()`, `skitter()`, …).
   Snakes must always **hiss**; spiders must always **skitter**. If you replace synthesized
   sounds with files, keep the function names.
+- Blinking: `addBlinking(scene, image)` swaps to the `<key>Blink` frame made in `textures.ts`; real art without a blink frame just doesn't blink.
 - Character colors live in `game/characters.ts` `COLORS` — don't hard-code new character colors elsewhere.
 - Scenes are reused by Phaser on restart: **reset all instance state at the top of `create()`.**
 - Tunable numbers (speeds, gaps, spawn rates) are `const`s at the top of each scene — keep them there

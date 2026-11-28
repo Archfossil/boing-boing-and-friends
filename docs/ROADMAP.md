@@ -13,19 +13,19 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 
 ## Phase 1 — Play it on her phone
 - **Deploy to GitHub Pages** via the included workflow; verify on iPhone Safari + Android Chrome
-- **Offline / Add to Home Screen**: service worker (e.g. `vite-plugin-pwa`), PNG icons 192/512 + apple-touch-icon
-- **Fullscreen & orientation**: request fullscreen + landscape lock on first tap where supported
-- **Mute button** on the menu (big speaker icon, remembered in localStorage)
+- ✅ **Offline / Add to Home Screen**: hand-written `public/sw.js` (bump `VERSION` to bust caches), PNG icons 192/512 + apple-touch-icon
+- ✅ **Fullscreen & orientation**: fullscreen + landscape lock on first tap on touch devices (`src/game/device.ts`)
+- ✅ **Mute button** on the menu (big speaker icon, remembered in localStorage)
 - **Phone playtest pass**: touch target sizes, safe areas/notches, performance on an older phone
 
-## Phase 2 — Make it feel amazing (juice)
-- Character animations: idle bob, blink, jump squash, happy spin (tweens or spritesheets)
-- Boing-Boing: dust puffs on landing, springy mushroom pads, parallax layers
-- Kitty Cat: walk/hop animation, celebrates with Boing-Boing at milestones, more lines
-- Dumpling: surface splash & flip jump, bubble trail, rings with front/back halves (swim *through*)
-- Sushi-cat: roll-making animation (rice spread → roll up → slice), plate of finished rolls
-- Background music loops (CC0 or homemade), quiet by default
-- Menu: characters wave/react when tapped
+## ✅ Phase 2 — Make it feel amazing (juice)
+- ✅ Character animations: idle bob, blink, jump squash, happy spin (tweens or spritesheets)
+- ✅ Boing-Boing: dust puffs on landing, springy mushroom pads, parallax layers
+- ✅ Kitty Cat: walk/hop animation, celebrates with Boing-Boing at milestones, more lines
+- ✅ Dumpling: surface splash & flip jump, bubble trail, rings with front/back halves (swim *through*)
+- ✅ Sushi-cat: roll-making animation (rice spread → roll up → slice), plate of finished rolls
+- ✅ Background music loops (CC0 or homemade), quiet by default — composed in code in `src/audio/music.ts`
+- ✅ Menu: characters wave/react when tapped
 
 ## Phase 3 — Her real friends
 - Replace placeholder art with art based on photos of the real stuffed animals (see ART_AND_AUDIO.md)

@@ -3,7 +3,16 @@
 // (see docs/ART_AND_AUDIO.md) — keep the same function names so callers don't change.
 
 let ctx: AudioContext | null = null;
-let muted = false;
+const MUTE_KEY = 'boing.muted';
+let muted = readMuted();
+
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1';
+  } catch {
+    return false; // storage blocked (private mode) — just default to sound on
+  }
+}
 const lastPlayed: Record<string, number> = {};
 
 /** Call from a user gesture (first tap) — mobile browsers require it. */
@@ -12,14 +21,21 @@ export function unlockAudio(): void {
   if (ac && ac.state === 'suspended') void ac.resume();
 }
 
+/** Mute/unmute all sounds. Remembered between visits. */
 export function setMuted(m: boolean): void {
   muted = m;
+  try {
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+  } catch {
+    // storage blocked — the setting just lasts for this visit
+  }
 }
 export function isMuted(): boolean {
   return muted;
 }
 
-function audio(): AudioContext | null {
+/** The shared audio context (music.ts uses it too). Null if the browser has no Web Audio. */
+export function audio(): AudioContext | null {
   if (!ctx) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
@@ -117,6 +133,31 @@ export function boing(): void {
   tone('sine', [[0, 220], [0.08, 620], [0.25, 380]], 0.3, 0.3, 'boing', 60);
 }
 
+/** Big springy mushroom launch: a long, wobbly "boiiiing!". */
+export function bigBoing(): void {
+  const ac = ready('bigBoing', 200);
+  if (!ac) return;
+  const t = ac.currentTime;
+  const o = ac.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(160, t);
+  o.frequency.exponentialRampToValueAtTime(700, t + 0.18);
+  o.frequency.exponentialRampToValueAtTime(420, t + 0.6);
+  const wobble = ac.createOscillator();
+  wobble.frequency.value = 14;
+  const depth = ac.createGain();
+  depth.gain.value = 40;
+  wobble.connect(depth).connect(o.frequency);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.3, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+  o.connect(g).connect(ac.destination);
+  o.start(t);
+  wobble.start(t);
+  o.stop(t + 0.65);
+  wobble.stop(t + 0.65);
+}
+
 /** Collected a ring / heart. */
 export function ding(): void {
   tone('triangle', [[0, 880], [0.1, 1320]], 0.35, 0.22, 'ding', 40);
@@ -136,6 +177,26 @@ export function bonk(): void {
 export function yay(): void {
   const notes = [523, 659, 784, 1047];
   notes.forEach((f, i) => setTimeout(() => tone('triangle', [[0, f], [0.15, f]], 0.25, 0.2, `yay${i}`), i * 110));
+}
+
+/** Big splash: Dumpling jumping out of / diving back into the water. */
+export function splash(): void {
+  const ac = ready('splash', 150);
+  if (!ac) return;
+  const t = ac.currentTime;
+  const src = ac.createBufferSource();
+  src.buffer = noise(ac, 0.6);
+  const lp = ac.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(3500, t);
+  lp.frequency.exponentialRampToValueAtTime(400, t + 0.55);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.28, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+  src.connect(lp).connect(g).connect(ac.destination);
+  src.start(t);
+  src.stop(t + 0.6);
 }
 
 /** Water splash / swim stroke. */

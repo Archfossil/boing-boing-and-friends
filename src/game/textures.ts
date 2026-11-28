@@ -137,6 +137,13 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(0xaed581);
     for (let i = 0; i < 6; i++) g.fillCircle(22 + Math.cos(i) * 8, 22 + Math.sin(i) * 8, 2);
   }],
+  // Bamboo rolling mat for the roll-making animation.
+  mat: [280, 160, (g) => {
+    g.fillStyle(0xd7b377).fillRoundedRect(0, 0, 280, 160, 14);
+    g.lineStyle(3, 0xb08d57);
+    for (let x = 14; x < 280; x += 14) g.lineBetween(x, 6, x, 154);
+    g.lineStyle(4, 0x8d6e63).lineBetween(0, 50, 280, 50).lineBetween(0, 110, 280, 110);
+  }],
   roll: [64, 64, (g) => {
     g.fillStyle(0x1b5e20).fillCircle(32, 32, 30);
     g.fillStyle(0xffffff).fillCircle(32, 32, 24);
@@ -148,6 +155,23 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
   ring: [100, 100, (g) => {
     g.lineStyle(12, 0xffd54f).strokeCircle(50, 50, 42);
     g.lineStyle(4, 0xfff59d).strokeCircle(50, 50, 46);
+  }],
+  // Rings split in two so Dumpling swims *through*: back half behind her, front half over her.
+  ringBack: [100, 100, (g) => {
+    g.lineStyle(12, 0xe6b800).beginPath().arc(50, 50, 42, Math.PI / 2, Math.PI * 1.5).strokePath();
+  }],
+  ringFront: [100, 100, (g) => {
+    g.lineStyle(12, 0xffd54f).beginPath().arc(50, 50, 42, -Math.PI / 2, Math.PI / 2).strokePath();
+    g.lineStyle(4, 0xfff59d).beginPath().arc(50, 50, 46, -Math.PI / 2, Math.PI / 2).strokePath();
+  }],
+  waves: [128, 28, (g) => {
+    g.fillStyle(0x81d4fa).fillRect(0, 12, 128, 16);
+    g.fillStyle(0xe1f5fe);
+    for (let i = 0; i < 4; i++) g.fillEllipse(16 + i * 32, 13, 34, 14);
+  }],
+  droplet: [14, 14, (g) => {
+    g.fillStyle(0xe1f5fe).fillCircle(7, 7, 6);
+    g.fillStyle(0xffffff).fillCircle(5, 5, 2);
   }],
   heart: [40, 36, (g) => {
     g.fillStyle(0xff4f8b).fillCircle(12, 12, 11).fillCircle(28, 12, 11).fillTriangle(2, 16, 38, 16, 20, 34);
@@ -181,7 +205,57 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(0xff8fc8).fillTriangle(16, 36, 36, 16, 56, 36).fillRect(22, 36, 28, 20);
     g.fillStyle(0xffffff).fillRect(32, 44, 8, 12);
   }],
+  // Springy mushroom pad (Boing-Boing): red cap, white spots, sleepy smile.
+  mushroom: [112, 80, (g) => {
+    g.fillStyle(0xfff1d0).fillRoundedRect(36, 36, 40, 42, 12);
+    g.fillStyle(0xff5a5f).fillEllipse(56, 32, 108, 60);
+    g.fillStyle(0xffffff).fillCircle(30, 26, 8).fillCircle(58, 14, 7).fillCircle(84, 28, 9).fillCircle(48, 40, 5);
+    g.fillStyle(COLORS.ink).fillCircle(48, 56, 3).fillCircle(64, 56, 3);
+    g.lineStyle(2, COLORS.ink).beginPath().arc(56, 60, 5, 0.3, Math.PI - 0.3).strokePath();
+  }],
+  puff: [24, 24, (g) => {
+    g.fillStyle(0xffffff).fillCircle(12, 12, 11);
+  }],
+  clouds: [640, 160, (g) => {
+    g.fillStyle(0xffffff, 0.85);
+    g.fillEllipse(80, 60, 120, 44).fillEllipse(120, 46, 90, 50).fillEllipse(150, 64, 90, 36);
+    g.fillEllipse(420, 100, 140, 40).fillEllipse(460, 86, 90, 46);
+  }],
+  bushes: [512, 80, (g) => {
+    g.fillStyle(0x9ccc65);
+    for (const [x, r] of [[40, 34], [90, 44], [150, 30], [300, 40], [350, 30], [440, 46], [500, 30]]) g.fillCircle(x, 80, r);
+    g.fillStyle(0xffffff, 0.25).fillCircle(84, 54, 8).fillCircle(434, 52, 9);
+  }],
+  // Mute button: speaker with sound waves (on) / speaker with a cross (off)
+  soundOn: [72, 72, (g) => {
+    g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);
+    g.fillStyle(0xff8fc8).fillRect(14, 28, 12, 16).fillTriangle(22, 36, 38, 16, 38, 56);
+    g.lineStyle(5, 0xff8fc8);
+    g.beginPath().arc(40, 36, 9, -0.9, 0.9).strokePath();
+    g.beginPath().arc(40, 36, 18, -0.9, 0.9).strokePath();
+  }],
+  soundOff: [72, 72, (g) => {
+    g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);
+    g.fillStyle(0xbdbdbd).fillRect(14, 28, 12, 16).fillTriangle(22, 36, 38, 16, 38, 56);
+    g.lineStyle(6, 0xbdbdbd).lineBetween(44, 26, 60, 46).lineBetween(60, 26, 44, 46);
+  }],
 };
+
+// Blinking: for each hero, the skin color around the eyes and where the eyes are.
+// makeTextures also makes a "<key>Blink" frame with the eyes closed.
+const BLINKS: Record<string, { skin: number; eyes: [number, number, number][] }> = {
+  boing: { skin: COLORS.boingPink, eyes: [[44, 50, 6], [66, 50, 6]] },
+  kitty: { skin: COLORS.kittyBlue, eyes: [[32, 42, 5], [52, 42, 5]] },
+  dumpling: { skin: COLORS.dumplingCyan, eyes: [[106, 36, 5]] },
+  sushi: { skin: COLORS.sushiOrange, eyes: [[28, 38, 5], [52, 38, 5]] },
+};
+
+function closedEyes(g: G, skin: number, eyes: [number, number, number][]) {
+  for (const [x, y, r] of eyes) {
+    g.fillStyle(skin).fillCircle(x, y, r + 2);
+    g.lineStyle(2.5, COLORS.ink).beginPath().arc(x, y - r * 0.4, r, 0.35, Math.PI - 0.35).strokePath(); // a happy "u"
+  }
+}
 
 export function makeTextures(scene: Phaser.Scene): void {
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
@@ -190,6 +264,12 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.clear();
     draw(g);
     g.generateTexture(key, w, h);
+    // Only placeholder art gets a blink frame; real art can bring its own later.
+    const blink = BLINKS[key];
+    if (blink && !scene.textures.exists(`${key}Blink`)) {
+      closedEyes(g, blink.skin, blink.eyes);
+      g.generateTexture(`${key}Blink`, w, h);
+    }
   }
   g.destroy();
 }

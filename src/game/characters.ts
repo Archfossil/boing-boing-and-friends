@@ -40,6 +40,8 @@ export const KITTY_LINES = {
   shoo: ['Shoo, shoo!', "I'll help!", 'Go away, baddie!'],
   cheer: ['Yay, Boing-Boing!', 'So bouncy!', 'You did it!', 'Wheee!'],
   oops: ['Oopsie! Try again!', "It's okay!", 'Boing back up!'],
+  mushroom: ['Big boing!', 'Up, up, up!', 'So high!', 'Wheee!'],
+  milestone: ['Hooray!', 'Best friends!', 'Happy dance!', 'Hearts, hearts!'],
 };
 
 export function pick<T>(arr: readonly T[]): T {
