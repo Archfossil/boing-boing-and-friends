@@ -44,8 +44,12 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
   then free painting and paint-by-numbers on cave-wall paintings
 - ✅ Taco's Dance Floor: copy-the-dance memory game with Taco (red scarf) and Peso (blue neckerchief)
 - Taco: more moves, a make-your-own-dance mode, friends joining the party
-- ✅ Endless levels for Boing-Boing and Dumpling (generated from building blocks, themes cycling,
-  level remembered) with "trace the word" between levels
+- ✅ 10 levels each for Boing-Boing and Dumpling, all as long as the hand-built ones (generated from
+  building blocks, themes cycling, level remembered) with "trace the word" between levels
+- ✅ Sushi-cat: Pizza, Fries & Nuggets, Mac & Cheese with their own cooking lines
+- ✅ Music: 8 keys and 12 songs (incl. Brahms, Grieg, Bach, Beethoven)
+- ✅ Paint: paint first, spell what you painted afterwards
+- ✅ Dance: move strip to match, Freestyle! after 4-move dances
 - Levels: more building blocks and themes; lowercase tracing later
 - Floyd: more words, lowercase, first-letter sound games, a gallery of saved paintings
 - Mani: more songs, a "free play" piano with animal sounds, real art for Mani

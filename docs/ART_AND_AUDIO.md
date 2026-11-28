@@ -28,14 +28,15 @@ All sprites are currently drawn in code in `src/game/textures.ts`. To use real a
 | `spider` | 80×64 | BoingBoing, SushiCat |
 | `shrimp`, `rice`, `nori`, `salmon`, `avocado`, `cucumber` | ~48×44 | SushiCat (shrimp also Dumpling) |
 | `roll` | 64×64 | SushiCat |
-| `knife`, `spoon`, `sushiLog`, `mat` | 40×150, 44×150, 240×70, 280×160 | SushiCat cooking |
+| `knife`, `spoon`, `sushiLog`, `mat`, `rollingPin` | 40×150, 44×150, 240×70, 280×160, 150×30 | SushiCat cooking |
+| `dough`, `tomato`, `cheese`, `potato`, `chicken`, `macaroni`, `milk` | ~50×48 | SushiCat comfort-food ingredients |
 | `ring`, `heart`, `bubble`, `sparkle`, `home` | various | UI / pickups |
 | `coral`, `waterRing`, `chest`, `chestOpen` | 64×72 (pale, tinted), 90×90, 130×100/130 | Dumpling's Dive |
 | `grass`, `hills`, `seaweed` | tiles | backgrounds |
 | `mushroom`, `boostPad`, `tree`, `goal` | 112×80, 100×30, 160×220, 200×340 (bottom-centre origin) | BoingBoing level pieces |
 | `btnLeft`, `btnRight`, `btnJump`, `replay` | 150×150, 160×160 | BoingBoing on-screen controls |
 | `noteGem` | 72×72 (white — tinted per lane) | MusicMoose falling notes, counter icon |
-| `songBun`, `songLamb`, `songStar`, `songBell`, `songSun`, `songsBtn` | 120×120, 72×72 | MusicMoose song cards and ♪ button |
+| `songBun`, `songLamb`, `songStar`, `songBell`, `songSun`, `songSleepy`, `songMoon`, `songRowboat`, `songBridge`, `songCow`, `songSunrise`, `songViolin`, `songsBtn` | 120×120, 72×72 | MusicMoose song cards and ♪ button |
 
 ### Making art from the real stuffed animals (fun parent project)
 

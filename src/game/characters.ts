@@ -93,6 +93,18 @@ export const SUSHI_LINES = {
   top: ['Fish on top!', 'Put it on!'],
   great: ['Purr-fect!', 'Yummy!', 'Great job!', 'Ooh, nice!'],
   follow: ['Follow the star!', 'Trace the dots!'],
+  rollDough: ['Roll the dough!', 'Roll roll roll!'],
+  sauce: ['Swirl the sauce!', 'Round and round!'],
+  cheese: ['Sprinkle cheese!', 'Cheesy!'],
+  bake: ['Into the oven!', 'Bake it!'],
+  cutPizza: ['Cut the pizza!', 'Slice slice!'],
+  fry: ['Shake the fries!', 'Sizzle sizzle!'],
+  nuggets: ['Make nuggets!', 'Squish squish!'],
+  ketchup: ['Squiggle ketchup!', 'Yummy ketchup!'],
+  boil: ['Boil the pasta!', 'Bubble bubble!'],
+  grate: ['Grate the cheese!', 'Scritch scratch!'],
+  pour: ['Pour the milk!', 'Glug glug!'],
+  stirMac: ['Stir it up!', 'Cheesy cheesy!'],
 };
 
 /** Things Floyd the pterodactyl says (shown in a speech bubble — there are no voices). */

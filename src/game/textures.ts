@@ -377,6 +377,49 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(0xaed581);
     for (let i = 0; i < 6; i++) g.fillCircle(22 + Math.cos(i) * 8, 22 + Math.sin(i) * 8, 2);
   }],
+  // Comfort-food ingredients (pizza, fries & nuggets, mac & cheese).
+  dough: [56, 44, (g) => {
+    g.fillStyle(0xf3d9a4).fillEllipse(28, 24, 52, 38);
+    g.fillStyle(0xfff3e0, 0.8).fillEllipse(20, 16, 18, 8);
+    g.fillStyle(0xe8c48a).fillCircle(36, 28, 2).fillCircle(24, 30, 2).fillCircle(40, 18, 2);
+  }],
+  tomato: [48, 48, (g) => {
+    g.fillStyle(0xe53935).fillCircle(24, 27, 20);
+    g.fillStyle(0xffffff, 0.5).fillEllipse(16, 20, 9, 6);
+    g.fillStyle(0x43a047).fillTriangle(24, 10, 14, 4, 20, 12).fillTriangle(24, 10, 34, 4, 28, 12).fillRect(22, 2, 4, 8);
+  }],
+  cheese: [54, 44, (g) => {
+    g.fillStyle(0xffca28).fillTriangle(4, 40, 50, 40, 50, 6);
+    g.fillStyle(0xffe082).fillTriangle(4, 40, 50, 6, 50, 14);
+    g.fillStyle(0xffa000).fillCircle(38, 30, 5).fillCircle(44, 18, 3).fillCircle(26, 34, 3);
+  }],
+  potato: [58, 44, (g) => {
+    g.fillStyle(0xc49a6c).fillEllipse(29, 23, 54, 36);
+    g.fillStyle(0xa47a4c).fillCircle(18, 18, 2.5).fillCircle(36, 28, 2.5).fillCircle(42, 14, 2).fillCircle(24, 30, 2);
+  }],
+  chicken: [58, 48, (g) => {
+    g.fillStyle(0xfffde7).fillRoundedRect(2, 20, 22, 8, 4).fillCircle(4, 18, 5).fillCircle(4, 30, 5); // bone
+    g.fillStyle(0xf4b183).fillEllipse(36, 24, 40, 34);
+    g.fillStyle(0xffd2a8).fillEllipse(32, 18, 16, 10);
+  }],
+  macaroni: [52, 44, (g) => {
+    g.lineStyle(9, 0xffd54f);
+    g.beginPath().arc(16, 26, 11, Math.PI * 0.9, Math.PI * 2.1).strokePath();
+    g.beginPath().arc(36, 18, 11, Math.PI * 0.1, Math.PI * 1.3).strokePath();
+    g.beginPath().arc(34, 34, 9, Math.PI * 1.2, Math.PI * 2.4).strokePath();
+  }],
+  milk: [42, 58, (g) => {
+    g.fillStyle(0xffffff).fillRect(6, 18, 30, 38);
+    g.fillStyle(0x42a5f5).fillTriangle(6, 18, 36, 18, 21, 4).fillRect(6, 30, 30, 12);
+    g.lineStyle(2, 0xbdbdbd).strokeRect(6, 18, 30, 38);
+    g.fillStyle(0xffffff).fillCircle(21, 36, 4);
+  }],
+  // Rolling pin for pizza dough (origin centre).
+  rollingPin: [150, 30, (g) => {
+    g.fillStyle(0xa1887f).fillRoundedRect(0, 10, 22, 10, 4).fillRoundedRect(128, 10, 22, 10, 4);
+    g.fillStyle(0xd7a86e).fillRoundedRect(20, 2, 110, 26, 12);
+    g.fillStyle(0xe8c495).fillRoundedRect(28, 6, 94, 6, 3);
+  }],
   // Bamboo rolling mat for the roll-making animation.
   mat: [280, 160, (g) => {
     g.fillStyle(0xd7b377).fillRoundedRect(0, 0, 280, 160, 14);
