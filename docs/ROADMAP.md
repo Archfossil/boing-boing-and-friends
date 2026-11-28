@@ -13,9 +13,9 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
 
 ## Phase 1 — Play it on her phone
 - **Deploy to GitHub Pages** via the included workflow; verify on iPhone Safari + Android Chrome
-- **Offline / Add to Home Screen**: service worker (e.g. `vite-plugin-pwa`), PNG icons 192/512 + apple-touch-icon
-- **Fullscreen & orientation**: request fullscreen + landscape lock on first tap where supported
-- **Mute button** on the menu (big speaker icon, remembered in localStorage)
+- ✅ **Offline / Add to Home Screen**: hand-written `public/sw.js` (bump `VERSION` to bust caches), PNG icons 192/512 + apple-touch-icon
+- ✅ **Fullscreen & orientation**: fullscreen + landscape lock on first tap on touch devices (`src/game/device.ts`)
+- ✅ **Mute button** on the menu (big speaker icon, remembered in localStorage)
 - **Phone playtest pass**: touch target sizes, safe areas/notches, performance on an older phone
 
 ## Phase 2 — Make it feel amazing (juice)

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { isMuted, setMuted, unlockAudio, pop } from '../audio/sfx';
 
 export const W = 1280;
 export const H = 720;
@@ -19,6 +20,23 @@ export function addHomeButton(scene: Phaser.Scene): void {
       e.stopPropagation();
       scene.scene.start('Menu');
     });
+}
+
+/** Big speaker button pinned to the top-right: tap to turn all sounds on/off. */
+export function addMuteButton(scene: Phaser.Scene): void {
+  const btn = scene.add
+    .image(W - 56, 56, isMuted() ? 'soundOff' : 'soundOn')
+    .setScrollFactor(0)
+    .setDepth(1000)
+    .setInteractive({ useHandCursor: true });
+  btn.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => {
+    e.stopPropagation();
+    unlockAudio();
+    setMuted(!isMuted());
+    btn.setTexture(isMuted() ? 'soundOff' : 'soundOn');
+    if (!isMuted()) pop();
+    scene.tweens.add({ targets: btn, scale: { from: 0.8, to: 1 }, duration: 200, ease: 'Back.easeOut' });
+  });
 }
 
 /** Score counter pinned to the top-right: an icon and a number. */

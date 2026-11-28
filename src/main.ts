@@ -5,6 +5,7 @@ import { BoingBoingScene } from './scenes/BoingBoingScene';
 import { DumplingScene } from './scenes/DumplingScene';
 import { SushiCatScene } from './scenes/SushiCatScene';
 import { W, H } from './game/ui';
+import { fullscreenOnFirstTap, registerServiceWorker } from './game/device';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -15,6 +16,9 @@ const game = new Phaser.Game({
   input: { activePointers: 3 },
   scene: [BootScene, MenuScene, BoingBoingScene, DumplingScene, SushiCatScene],
 });
+
+fullscreenOnFirstTap();
+registerServiceWorker();
 
 // Handy for debugging in the browser console / automated playtests.
 if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;

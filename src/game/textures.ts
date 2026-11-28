@@ -181,6 +181,19 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     g.fillStyle(0xff8fc8).fillTriangle(16, 36, 36, 16, 56, 36).fillRect(22, 36, 28, 20);
     g.fillStyle(0xffffff).fillRect(32, 44, 8, 12);
   }],
+  // Mute button: speaker with sound waves (on) / speaker with a cross (off)
+  soundOn: [72, 72, (g) => {
+    g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);
+    g.fillStyle(0xff8fc8).fillRect(14, 28, 12, 16).fillTriangle(22, 36, 38, 16, 38, 56);
+    g.lineStyle(5, 0xff8fc8);
+    g.beginPath().arc(40, 36, 9, -0.9, 0.9).strokePath();
+    g.beginPath().arc(40, 36, 18, -0.9, 0.9).strokePath();
+  }],
+  soundOff: [72, 72, (g) => {
+    g.fillStyle(0xffffff, 0.9).fillCircle(36, 36, 34);
+    g.fillStyle(0xbdbdbd).fillRect(14, 28, 12, 16).fillTriangle(22, 36, 38, 16, 38, 56);
+    g.lineStyle(6, 0xbdbdbd).lineBetween(44, 26, 60, 46).lineBetween(60, 26, 44, 46);
+  }],
 };
 
 export function makeTextures(scene: Phaser.Scene): void {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { unlockAudio, boing, swish, pop } from '../audio/sfx';
-import { W, H, textStyle, gradientBackground } from '../game/ui';
+import { W, H, textStyle, gradientBackground, addMuteButton } from '../game/ui';
 
 interface Choice {
   scene: string;
@@ -20,6 +20,7 @@ export class MenuScene extends Phaser.Scene {
     gradientBackground(this, 0xffe4f1, 0xd6ecff);
     this.add.text(W / 2, 90, 'Boing-Boing & Friends', textStyle(72)).setOrigin(0.5);
     this.add.text(W / 2, 160, 'Tap a friend to play!', textStyle(32, '#7a2d5a', '#ffffff')).setOrigin(0.5);
+    addMuteButton(this);
 
     const choices: Choice[] = [
       { scene: 'BoingBoing', sprite: 'boing', extra: 'kitty', label: 'Bounce!', x: W * 0.2, sfx: boing },

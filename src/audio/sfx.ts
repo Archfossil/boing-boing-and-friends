@@ -3,7 +3,16 @@
 // (see docs/ART_AND_AUDIO.md) — keep the same function names so callers don't change.
 
 let ctx: AudioContext | null = null;
-let muted = false;
+const MUTE_KEY = 'boing.muted';
+let muted = readMuted();
+
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1';
+  } catch {
+    return false; // storage blocked (private mode) — just default to sound on
+  }
+}
 const lastPlayed: Record<string, number> = {};
 
 /** Call from a user gesture (first tap) — mobile browsers require it. */
@@ -12,8 +21,14 @@ export function unlockAudio(): void {
   if (ac && ac.state === 'suspended') void ac.resume();
 }
 
+/** Mute/unmute all sounds. Remembered between visits. */
 export function setMuted(m: boolean): void {
   muted = m;
+  try {
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+  } catch {
+    // storage blocked — the setting just lasts for this visit
+  }
 }
 export function isMuted(): boolean {
   return muted;
