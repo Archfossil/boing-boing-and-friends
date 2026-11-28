@@ -17,6 +17,11 @@ export const COLORS = {
   maniBrown: 0x9c6644,
   maniMuzzle: 0xd9a679,
   maniAntler: 0xf2d7a7,
+  floydTeal: 0x4db6ac,
+  floydWing: 0x80cbc4,
+  floydBelly: 0xffe0b2,
+  floydCrest: 0xffa726,
+  floydBeak: 0xffcc80,
   ink: 0x2b1d3a,
 } as const;
 
@@ -33,6 +38,7 @@ export const CAST: Character[] = [
   { key: 'dumpling', name: 'Dumpling', role: 'hero', description: 'A dolphin — cyan on top, white on the bottom — who swims through rings.' },
   { key: 'sushi', name: 'Sushi-cat', role: 'hero', description: 'An orange, tube-shaped cat with a cream belly who makes sushi rolls. Loves shrimp!' },
   { key: 'mani', name: 'Mani the Music Moose', role: 'hero', description: 'A cuddly brown moose with soft antlers who loves to play the keyboard.' },
+  { key: 'floyd', name: 'Floyd', role: 'hero', description: 'A friendly teal pterodactyl who makes cave paintings.' },
   { key: 'snake', name: 'Snake', role: 'villain', description: 'Green and wiggly. Goes "hisssss".' },
   { key: 'spider', name: 'Spider', role: 'villain', description: 'Black and leggy. Skitters around.' },
 ];
@@ -81,4 +87,15 @@ export const SUSHI_LINES = {
   top: ['Fish on top!', 'Put it on!'],
   great: ['Purr-fect!', 'Yummy!', 'Great job!', 'Ooh, nice!'],
   follow: ['Follow the star!', 'Trace the dots!'],
+};
+
+/** Things Floyd the pterodactyl says (shown in a speech bubble — there are no voices). */
+export const FLOYD_LINES = {
+  type: ['Type the word!', 'Find the letters!', 'Can you spell it?'],
+  typed: ['You wrote it!', 'Great spelling!', 'Yes!', 'Super!'],
+  pick: ['Pick one to paint!'],
+  paint: ['Paint it your way!', "Let's paint!"],
+  numbers: ['Find the numbers!', 'Match the numbers!'],
+  done: ['Beautiful!', 'A masterpiece!', 'Cave-tastic!'],
+  fly: ['Whoosh!', 'Wheee!'],
 };

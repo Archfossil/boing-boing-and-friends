@@ -11,7 +11,7 @@ const MUSIC_VOLUME = 0.07; // overall music loudness (sound effects are ~0.2–0
 const LOOKAHEAD_S = 0.25; // how far ahead notes are scheduled
 const TICK_MS = 80;
 
-export type Theme = 'menu' | 'boing' | 'dumpling' | 'sushi';
+export type Theme = 'menu' | 'boing' | 'dumpling' | 'sushi' | 'art';
 
 interface Tune {
   bpm: number;
@@ -61,6 +61,16 @@ const TUNES: Record<Theme, Tune> = {
       69, 72, 74, _, 76, 79, 76, 74, 72, _, 74, _, 69, _, _, _,
     ],
     bass: [45, 52, 45, 52, 48, 55, 43, 50, 45, 52, 45, 52, 48, 50, 45, 45],
+  },
+  // Calm and echoey, for painting in Floyd's cave.
+  art: {
+    bpm: 84,
+    melodyWave: 'sine',
+    melody: [
+      72, _, _, 76, _, _, 79, _,   77, _, 76, _, 74, _, _, _,
+      71, _, _, 74, _, _, 77, _,   76, _, 74, _, 72, _, _, _,
+    ],
+    bass: [48, 55, 52, 55, 50, 57, 53, 57, 47, 55, 50, 55, 48, 55, 48, 48],
   },
 };
 

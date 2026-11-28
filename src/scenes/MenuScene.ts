@@ -10,7 +10,7 @@ interface Choice {
   sprite: string;
   label: string;
   x: number;
-  heroScale?: number; // default 2
+  heroScale?: number; // default 1.6
   sfx: () => void;
   extra?: string;
   /** The friend's own little "let's go!" move when tapped. */
@@ -18,8 +18,8 @@ interface Choice {
 }
 
 const REACT_MS = 650; // how long the reaction plays before the game starts
-const CARD_W = 290;
-const cardX = (i: number) => W * (0.125 + 0.25 * i); // four cards across
+const CARD_W = 232;
+const cardX = (i: number) => W * (0.1 + 0.2 * i); // five cards across
 
 export class MenuScene extends Phaser.Scene {
   private leaving = false;
@@ -43,13 +43,13 @@ export class MenuScene extends Phaser.Scene {
         scene: 'BoingBoing', sprite: 'boing', extra: 'kitty', label: 'Bounce!', x: cardX(0), sfx: boing,
         // Boing-Boing does a big squishy bounce, Kitty hops along.
         react: (s, hero, kitty) => {
-          s.tweens.add({ targets: hero, scaleX: { from: 2.5, to: 2 }, scaleY: { from: 1.5, to: 2 }, duration: 160 });
+          s.tweens.add({ targets: hero, scaleX: { from: hero.scaleX * 1.25, to: hero.scaleX }, scaleY: { from: hero.scaleY * 0.75, to: hero.scaleY }, duration: 160 });
           s.tweens.add({ targets: hero, y: hero.y - 90, duration: 260, delay: 120, yoyo: true, ease: 'Quad.easeOut' });
           if (kitty) s.tweens.add({ targets: kitty, y: kitty.y - 50, duration: 200, delay: 220, yoyo: true, ease: 'Quad.easeOut' });
         },
       },
       {
-        scene: 'Dumpling', sprite: 'dumpling', label: 'Swim!', x: cardX(1), heroScale: 1.8, sfx: swish,
+        scene: 'Dumpling', sprite: 'dumpling', label: 'Swim!', x: cardX(1), heroScale: 1.45, sfx: swish,
         // Dumpling leaps and flips.
         react: (s, hero) => {
           s.tweens.add({ targets: hero, y: hero.y - 70, duration: 300, yoyo: true, ease: 'Sine.easeOut' });
@@ -65,12 +65,20 @@ export class MenuScene extends Phaser.Scene {
         },
       },
       {
-        scene: 'MusicMoose', sprite: 'mani', label: 'Music!', x: cardX(3), heroScale: 1.3,
+        scene: 'MusicMoose', sprite: 'mani', label: 'Music!', x: cardX(3), heroScale: 1.05,
         sfx: () => [60, 64, 67].forEach((m, i) => setTimeout(() => note(m, 0.6), i * 90)),
         // Mani sways side to side, like he's dancing to a tune.
         react: (s, hero) => {
           s.tweens.add({ targets: hero, angle: { from: -10, to: 10 }, duration: 160, yoyo: true, repeat: 1, onComplete: () => hero.setAngle(0) });
-          s.tweens.add({ targets: hero, scaleY: { from: 1.1, to: 1.3 }, duration: 200, repeat: 1 });
+          s.tweens.add({ targets: hero, scaleY: { from: hero.scaleY * 0.85, to: hero.scaleY }, duration: 200, repeat: 1 });
+        },
+      },
+      {
+        scene: 'Art', sprite: 'floyd', label: 'Paint!', x: cardX(4), heroScale: 1.25, sfx: swish,
+        // Floyd flaps and swoops up.
+        react: (s, hero) => {
+          s.tweens.add({ targets: hero, scaleY: { from: hero.scaleY * 0.7, to: hero.scaleY }, duration: 110, repeat: 3 });
+          s.tweens.add({ targets: hero, y: hero.y - 60, angle: -12, duration: 300, yoyo: true, ease: 'Sine.easeOut', onComplete: () => hero.setAngle(0) });
         },
       },
     ];
@@ -80,11 +88,11 @@ export class MenuScene extends Phaser.Scene {
       const bg = this.add.graphics();
       bg.fillStyle(0xffffff, 0.85).fillRoundedRect(-CARD_W / 2, -190, CARD_W, 380, 40);
       bg.lineStyle(6, 0xff8fc8).strokeRoundedRect(-CARD_W / 2, -190, CARD_W, 380, 40);
-      const hero = this.add.image(c.extra ? 30 : 0, -30, c.sprite).setScale(c.heroScale ?? 2);
+      const hero = this.add.image(c.extra ? 24 : 0, -30, c.sprite).setScale(c.heroScale ?? 1.6);
       card.add([bg, hero]);
       let extra: Img | undefined;
       if (c.extra) {
-        extra = this.add.image(-80, 40, c.extra).setScale(1.2);
+        extra = this.add.image(-66, 44, c.extra).setScale(1);
         card.add(extra);
         addBlinking(this, extra);
       }

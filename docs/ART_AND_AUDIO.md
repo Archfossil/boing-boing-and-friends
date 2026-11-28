@@ -20,6 +20,8 @@ All sprites are currently drawn in code in `src/game/textures.ts`. To use real a
 | `dumpling` | 140×80 | Menu, Dumpling |
 | `sushi` | 80×120 | Menu, SushiCat |
 | `mani` | 160×180 (front-facing) | Menu, MusicMoose |
+| `floyd` | 170×120 (faces right) | Menu, Art |
+| `btnBrush`, `btnCards`, `brushDot` | 96×96, 36×36 | Art (Floyd's cave) |
 | `snake` | 120×56 (faces **left**) | BoingBoing, Dumpling |
 | `spider` | 80×64 | BoingBoing, SushiCat |
 | `shrimp`, `rice`, `nori`, `salmon`, `avocado`, `cucumber` | ~48×44 | SushiCat (shrimp also Dumpling) |
