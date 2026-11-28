@@ -244,3 +244,27 @@ export function zoom(): void {
 export function whee(): void {
   tone('sine', [[0, 500], [0.35, 1200], [0.8, 700]], 0.85, 0.22, 'whee', 400);
 }
+
+/** Mani's keyboard: a soft, bell-ish piano note. `midi` 60 = middle C. */
+export function note(midi: number, dur = 0.9): void {
+  const ac = ready(`note${midi}`, 40);
+  if (!ac) return;
+  const t = ac.currentTime;
+  const f = 440 * Math.pow(2, (midi - 69) / 12);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.26, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.connect(ac.destination);
+  const partials: [OscillatorType, number, number][] = [['triangle', 1, 1], ['sine', 2, 0.35], ['sine', 3, 0.12]];
+  for (const [type, mult, vol] of partials) {
+    const o = ac.createOscillator();
+    o.type = type;
+    o.frequency.value = f * mult;
+    const og = ac.createGain();
+    og.gain.value = vol;
+    o.connect(og).connect(g);
+    o.start(t);
+    o.stop(t + dur);
+  }
+}

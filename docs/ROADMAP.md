@@ -38,6 +38,8 @@ Each phase is a GitHub **milestone**; each bullet is an **issue**. Work top to b
   loop-de-loops, boost pads, springy & diagonal mushrooms, high/low routes, moving platforms,
   bop-the-baddie, goal balloon. Two levels: Meadow Hills, Sunset Valley
 - Boing-Boing: more levels (forest → candy land → night sky); a level-select map with pictures
+- ✅ Mani the Music Moose: falling-notes rainbow keyboard game with 5 songs; notes wait for her, playback after each song
+- Mani: more songs, a picture song-picker, a "free play" piano with animal sounds, real art for Mani
 - Dumpling: friendly fish schools, treasure chests, "ring rainbow" bonus
 - Sushi-cat: customers (Boing-Boing, Kitty, Dumpling) order rolls; "Shrimp Party" bonus where it rains shrimp
 - Matter.js experiment for Sushi-cat: ingredients pile and wobble in a bowl

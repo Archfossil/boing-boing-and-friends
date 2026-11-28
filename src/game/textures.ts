@@ -78,6 +78,35 @@ const draws: Record<string, [number, number, (g: G) => void]> = {
     cheeks(g, 20, 60, 48);
   }],
 
+  // Mani the Music Moose — cuddly brown moose with soft antlers and a bow tie (front-facing)
+  mani: [160, 180, (g) => {
+    g.fillStyle(COLORS.maniAntler);
+    for (const s of [-1, 1]) {
+      const x = 80 + s * 50;
+      g.fillEllipse(x, 34, 50, 34);
+      g.fillCircle(x + s * 22, 16, 9).fillCircle(x + s * 4, 10, 9).fillCircle(x - s * 14, 14, 8);
+      g.fillRect(x - s * 22 - 5, 40, 10, 18);
+    }
+    g.fillStyle(COLORS.maniBrown).fillEllipse(80, 160, 96, 50); // little body
+    g.fillStyle(0xff8fc8).fillTriangle(80, 140, 58, 128, 58, 152).fillTriangle(80, 140, 102, 128, 102, 152).fillCircle(80, 140, 7); // bow tie
+    g.fillStyle(COLORS.maniBrown);
+    g.fillEllipse(34, 66, 30, 18).fillEllipse(126, 66, 30, 18); // ears
+    g.fillCircle(80, 82, 46);
+    g.fillStyle(COLORS.maniMuzzle).fillEllipse(80, 112, 66, 44); // big soft nose
+    g.fillStyle(0x6d4530).fillEllipse(68, 112, 10, 8).fillEllipse(92, 112, 10, 8);
+    g.lineStyle(3, COLORS.ink).beginPath().arc(80, 120, 10, 0.4, Math.PI - 0.4).strokePath();
+    eye(g, 62, 72, 6);
+    eye(g, 98, 72, 6);
+    cheeks(g, 48, 112, 92);
+  }],
+  // A falling note "gem" for Mani's game: drawn white so each lane can tint it its own colour.
+  noteGem: [72, 72, (g) => {
+    g.fillStyle(0xffffff).fillCircle(36, 36, 33);
+    g.lineStyle(4, 0xdddddd).strokeCircle(36, 36, 31);
+    g.fillStyle(0xffffff, 0.9).fillEllipse(26, 22, 18, 10);
+    g.fillStyle(COLORS.ink, 0.75).fillEllipse(30, 46, 18, 13).fillRect(36, 18, 5, 29);
+    g.fillTriangle(41, 18, 52, 26, 41, 30);
+  }],
   // Snake — green, wiggly (faces left, toward the player)
   snake: [120, 56, (g) => {
     g.fillStyle(COLORS.snakeGreen);
@@ -302,6 +331,7 @@ const BLINKS: Record<string, { skin: number; eyes: [number, number, number][] }>
   kitty: { skin: COLORS.kittyBlue, eyes: [[32, 42, 5], [52, 42, 5]] },
   dumpling: { skin: COLORS.dumplingCyan, eyes: [[106, 36, 5]] },
   sushi: { skin: COLORS.sushiOrange, eyes: [[28, 38, 5], [52, 38, 5]] },
+  mani: { skin: COLORS.maniBrown, eyes: [[62, 72, 6], [98, 72, 6]] },
 };
 
 function closedEyes(g: G, skin: number, eyes: [number, number, number][]) {

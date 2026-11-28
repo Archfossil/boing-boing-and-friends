@@ -19,6 +19,7 @@ All sprites are currently drawn in code in `src/game/textures.ts`. To use real a
 | `kitty` | 80×80 | Menu, BoingBoing |
 | `dumpling` | 140×80 | Menu, Dumpling |
 | `sushi` | 80×120 | Menu, SushiCat |
+| `mani` | 160×180 (front-facing) | Menu, MusicMoose |
 | `snake` | 120×56 (faces **left**) | BoingBoing, Dumpling |
 | `spider` | 80×64 | BoingBoing, SushiCat |
 | `shrimp`, `rice`, `nori`, `salmon`, `avocado`, `cucumber` | ~48×44 | SushiCat (shrimp also Dumpling) |
@@ -27,6 +28,7 @@ All sprites are currently drawn in code in `src/game/textures.ts`. To use real a
 | `grass`, `hills`, `seaweed` | tiles | backgrounds |
 | `mushroom`, `boostPad`, `tree`, `goal` | 112×80, 100×30, 160×220, 200×340 (bottom-centre origin) | BoingBoing level pieces |
 | `btnLeft`, `btnRight`, `btnJump`, `replay` | 150×150, 160×160 | BoingBoing on-screen controls |
+| `noteGem` | 72×72 (white — tinted per lane) | MusicMoose falling notes, counter icon |
 
 ### Making art from the real stuffed animals (fun parent project)
 

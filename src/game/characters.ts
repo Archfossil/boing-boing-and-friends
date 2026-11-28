@@ -14,6 +14,9 @@ export const COLORS = {
   snakeBelly: 0xc5e1a5,
   spiderBlack: 0x222222,
   shrimp: 0xff8a65,
+  maniBrown: 0x9c6644,
+  maniMuzzle: 0xd9a679,
+  maniAntler: 0xf2d7a7,
   ink: 0x2b1d3a,
 } as const;
 
@@ -29,6 +32,7 @@ export const CAST: Character[] = [
   { key: 'kitty', name: 'Kitty Cat', role: 'sidekick', description: "A light-blue cat, Boing-Boing's best friend. Follows along, gives tips, shoos away baddies." },
   { key: 'dumpling', name: 'Dumpling', role: 'hero', description: 'A dolphin — cyan on top, white on the bottom — who swims through rings.' },
   { key: 'sushi', name: 'Sushi-cat', role: 'hero', description: 'An orange, tube-shaped cat with a cream belly who makes sushi rolls. Loves shrimp!' },
+  { key: 'mani', name: 'Mani the Music Moose', role: 'hero', description: 'A cuddly brown moose with soft antlers who loves to play the keyboard.' },
   { key: 'snake', name: 'Snake', role: 'villain', description: 'Green and wiggly. Goes "hisssss".' },
   { key: 'spider', name: 'Spider', role: 'villain', description: 'Black and leggy. Skitters around.' },
 ];
@@ -54,3 +58,12 @@ export const KITTY_LINES = {
 export function pick<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
+
+/** Things Mani the Music Moose says. Short words — the player is 5 and may not read yet. */
+export const MANI_LINES = {
+  start: ["Let's play!", 'Music time!', 'Ready? Play!'],
+  hint: ['This one!', 'The shiny key!', 'Tap the glowing key!'],
+  groovy: ['Groovy!', 'Toot toot!', 'So good!', 'Dance time!'],
+  done: ['Bravo!', 'What a song!', 'Encore!', 'Beautiful!'],
+  listen: ['Listen to your song!', 'You played this!'],
+};

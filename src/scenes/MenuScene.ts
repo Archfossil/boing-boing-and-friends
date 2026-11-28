@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { unlockAudio, boing, swish, pop } from '../audio/sfx';
+import { unlockAudio, boing, swish, pop, note } from '../audio/sfx';
 import { playMusic } from '../audio/music';
 import { W, H, textStyle, gradientBackground, addMuteButton, addBlinking, sparkleBurst } from '../game/ui';
 
@@ -10,6 +10,7 @@ interface Choice {
   sprite: string;
   label: string;
   x: number;
+  heroScale?: number; // default 2
   sfx: () => void;
   extra?: string;
   /** The friend's own little "let's go!" move when tapped. */
@@ -17,6 +18,8 @@ interface Choice {
 }
 
 const REACT_MS = 650; // how long the reaction plays before the game starts
+const CARD_W = 290;
+const cardX = (i: number) => W * (0.125 + 0.25 * i); // four cards across
 
 export class MenuScene extends Phaser.Scene {
   private leaving = false;
@@ -37,7 +40,7 @@ export class MenuScene extends Phaser.Scene {
 
     const choices: Choice[] = [
       {
-        scene: 'BoingBoing', sprite: 'boing', extra: 'kitty', label: 'Bounce!', x: W * 0.2, sfx: boing,
+        scene: 'BoingBoing', sprite: 'boing', extra: 'kitty', label: 'Bounce!', x: cardX(0), sfx: boing,
         // Boing-Boing does a big squishy bounce, Kitty hops along.
         react: (s, hero, kitty) => {
           s.tweens.add({ targets: hero, scaleX: { from: 2.5, to: 2 }, scaleY: { from: 1.5, to: 2 }, duration: 160 });
@@ -46,7 +49,7 @@ export class MenuScene extends Phaser.Scene {
         },
       },
       {
-        scene: 'Dumpling', sprite: 'dumpling', label: 'Swim!', x: W * 0.5, sfx: swish,
+        scene: 'Dumpling', sprite: 'dumpling', label: 'Swim!', x: cardX(1), heroScale: 1.8, sfx: swish,
         // Dumpling leaps and flips.
         react: (s, hero) => {
           s.tweens.add({ targets: hero, y: hero.y - 70, duration: 300, yoyo: true, ease: 'Sine.easeOut' });
@@ -54,11 +57,20 @@ export class MenuScene extends Phaser.Scene {
         },
       },
       {
-        scene: 'SushiCat', sprite: 'sushi', label: 'Sushi!', x: W * 0.8, sfx: pop,
+        scene: 'SushiCat', sprite: 'sushi', label: 'Sushi!', x: cardX(2), sfx: pop,
         // Sushi-cat wiggles happily.
         react: (s, hero) => {
           s.tweens.add({ targets: hero, angle: { from: -14, to: 14 }, duration: 110, yoyo: true, repeat: 2, onComplete: () => hero.setAngle(0) });
           s.tweens.add({ targets: hero, y: hero.y - 30, duration: 160, yoyo: true, repeat: 1, ease: 'Quad.easeOut' });
+        },
+      },
+      {
+        scene: 'MusicMoose', sprite: 'mani', label: 'Music!', x: cardX(3), heroScale: 1.3,
+        sfx: () => [60, 64, 67].forEach((m, i) => setTimeout(() => note(m, 0.6), i * 90)),
+        // Mani sways side to side, like he's dancing to a tune.
+        react: (s, hero) => {
+          s.tweens.add({ targets: hero, angle: { from: -10, to: 10 }, duration: 160, yoyo: true, repeat: 1, onComplete: () => hero.setAngle(0) });
+          s.tweens.add({ targets: hero, scaleY: { from: 1.1, to: 1.3 }, duration: 200, repeat: 1 });
         },
       },
     ];
@@ -66,13 +78,13 @@ export class MenuScene extends Phaser.Scene {
     for (const c of choices) {
       const card = this.add.container(c.x, H * 0.58);
       const bg = this.add.graphics();
-      bg.fillStyle(0xffffff, 0.85).fillRoundedRect(-170, -190, 340, 380, 40);
-      bg.lineStyle(6, 0xff8fc8).strokeRoundedRect(-170, -190, 340, 380, 40);
-      const hero = this.add.image(c.extra ? 30 : 0, -30, c.sprite).setScale(2);
+      bg.fillStyle(0xffffff, 0.85).fillRoundedRect(-CARD_W / 2, -190, CARD_W, 380, 40);
+      bg.lineStyle(6, 0xff8fc8).strokeRoundedRect(-CARD_W / 2, -190, CARD_W, 380, 40);
+      const hero = this.add.image(c.extra ? 30 : 0, -30, c.sprite).setScale(c.heroScale ?? 2);
       card.add([bg, hero]);
       let extra: Img | undefined;
       if (c.extra) {
-        extra = this.add.image(-90, 40, c.extra).setScale(1.3);
+        extra = this.add.image(-80, 40, c.extra).setScale(1.2);
         card.add(extra);
         addBlinking(this, extra);
       }
@@ -81,7 +93,7 @@ export class MenuScene extends Phaser.Scene {
 
       const idle = this.tweens.add({ targets: hero, y: hero.y - 16, duration: 700 + Math.random() * 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-      card.setSize(340, 380).setInteractive({ useHandCursor: true });
+      card.setSize(CARD_W, 380).setInteractive({ useHandCursor: true });
       card.on('pointerdown', () => {
         if (this.leaving) return; // one tap is enough
         this.leaving = true;
